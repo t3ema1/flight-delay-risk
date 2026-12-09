@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 import pandas as pd
 
 
-def read_bts_zip(path: Path, usecols: list[str] | None = None) -> pd.DataFrame:
+def read_bts_zip(path: Path, usecols: list[str] | Callable[[str], bool] | None = None) -> pd.DataFrame:
     """Read the single CSV inside a BTS monthly ZIP.
 
     Codes are read as text so leading zeros and IDs are never mangled into floats.

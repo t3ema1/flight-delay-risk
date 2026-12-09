@@ -38,15 +38,26 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 - Times are local `hhmm` integers; `2400` exists; flights cross midnight; airports are in different time zones.
 - Cancelled/diverted flights have NULL arrival delay. **Never drop them silently**: they are claims.
 - Delay-cause minutes are only filled when ArrDelay >= 15.
-- Join airports on the stable `AirportID`, not the IATA code (codes can change).
+- Join airports on the stable `AirportID`, not the IATA code (codes do change: AirportID 14027 was PBI, then DJT from 2026-08).
+- Natural key = date + operating carrier + operating flight number + origin + **destination** + scheduled departure
+  (re-routed flights can repeat the rest). Missing flight number is stored as 0.
+- Carriers come and go: Spirit (NK) ends 2026-05, Hawaiian (HA) 2025-12, Air Wisconsin (ZW) 2025-04.
 - Avoid fan-out joins; state the grain of every table and query.
 
 ## Business definitions (single source of truth)
 - **On-time**: arrival delay < 15 min (official DOT definition). Cancelled/diverted are not on-time.
+- **Flight status**: completed / cancelled / diverted / **unknown** (rare BTS records with no outcome: not cancelled,
+  not diverted, no arrival). Unknown is neither on-time nor a claim.
 - **Claim event**: arrival delay >= 180 min OR cancelled OR diverted. Threshold is a business assumption and must stay configurable.
 - **Claim rate** = claim events / scheduled flights.
 - **Expected payout per policy** = claim rate × payout amount.
 - **Premium** = expected payout / target loss ratio (default loss ratio 0.60).
+
+## Pipeline (built in Phase 3; details in docs/data_model.md)
+- `python scripts\setup_database.py` creates or updates all SQL objects. `python -m src.pipeline.load_month YYYY-MM` loads one month.
+- Staging uses BULK INSERT from a temp CSV in data/processed (row-by-row pyodbc inserts were ~15x slower).
+- Core load + tests in `sql/tests/` run in ONE transaction; any `error` test rolls the month back.
+- `scripts\db_report.py` shows the load log, test results and table sizes.
 
 ## Conventions
 - SQL: schemas `stg`, `core`, `mart`; snake_case; every script can be re-run safely (idempotent).

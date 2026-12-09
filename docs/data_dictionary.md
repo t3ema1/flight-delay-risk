@@ -1,7 +1,7 @@
 # Data dictionary: BTS Marketing Carrier On-Time Performance (flight level)
 
 Grain: **one row = one scheduled flight leg** (natural key: FlightDate, IATA_Code_Operating_Airline,
-Flight_Number_Operating_Airline, Origin, CRSDepTime).
+Flight_Number_Operating_Airline, Origin, Dest, CRSDepTime). Dest was added in Phase 3 after a re-routed flight appeared twice.
 All times are **local time at that airport**, as `hhmm` integers. Delays are in minutes (negative = early).
 Based on profiling September 2026. **Keep** = loaded into `core`. Dropped columns stay available in `stg`.
 

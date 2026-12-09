@@ -1,0 +1,26 @@
+iata_code,carrier_name,carrier_type
+AA,American Airlines,Network
+AS,Alaska Airlines,Network
+DL,Delta Air Lines,Network
+UA,United Airlines,Network
+HA,Hawaiian Airlines,Network
+WN,Southwest Airlines,Low-cost
+B6,JetBlue Airways,Low-cost
+F9,Frontier Airlines,Ultra-low-cost
+G4,Allegiant Air,Ultra-low-cost
+NK,Spirit Airlines,Ultra-low-cost
+SY,Sun Country Airlines,Ultra-low-cost
+OO,SkyWest Airlines,Regional
+YX,Republic Airways,Regional
+MQ,Envoy Air,Regional
+9E,Endeavor Air,Regional
+OH,PSA Airlines,Regional
+PT,Piedmont Airlines,Regional
+G7,GoJet Airlines,Regional
+QX,Horizon Air,Regional
+YV,Mesa Airlines,Regional
+C5,CommuteAir,Regional
+ZW,Air Wisconsin,Regional
+CP,Compass Airlines,Regional
+EM,Empire Airlines,Regional
+KS,Peninsula Airways (PenAir),Regional

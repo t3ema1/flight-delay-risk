@@ -7,6 +7,7 @@ pyodbc>=5.1,<6
 # Ingestion & config
 requests>=2.31,<3
 python-dotenv>=1.0,<2
+airportsdata>=20240101  # airport names, coordinates, IANA time zones (MIT)
 tqdm>=4.66,<5
 # Analysis & modeling
 numpy>=1.26,<3
@@ -16,6 +17,7 @@ scikit-learn>=1.4,<2
 # Visuals & reporting
 matplotlib>=3.8,<4
 jinja2>=3.1,<4
+tabulate>=0.9,<1  # pandas .to_markdown() for reports
 # Notebooks & testing
 jupyterlab>=4,<5
 ipykernel>=6.29,<8
