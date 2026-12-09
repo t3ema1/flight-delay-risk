@@ -7,7 +7,7 @@ how should policies be priced, and how do we keep prices current as conditions c
 
 **Stack:** Python · SQL Server Express · Power BI Desktop (PBIP) · Windows Task Scheduler
 
-**Data:** [BTS On-Time Performance](https://www.transtats.bts.gov/), Jan 2023 → latest month (~25M flights)
+**Data:** [BTS Marketing Carrier On-Time Performance](https://www.transtats.bts.gov/), Jan 2023 → latest month (~28M flights)
 
 See [docs/project_brief.md](docs/project_brief.md) for the questions, definitions and architecture.
 

@@ -1,0 +1,120 @@
+column,dtype,null_pct,distinct,min,max,examples
+Year,int64,0.0,1,2026.0,2026.0,2026
+Quarter,int64,0.0,1,3.0,3.0,3
+Month,int64,0.0,1,9.0,9.0,9
+DayofMonth,int64,0.0,30,1.0,30.0,"27, 26, 25"
+DayOfWeek,int64,0.0,7,1.0,7.0,"7, 6, 5"
+FlightDate,str,0.0,30,,,"2026-09-27, 2026-09-26, 2026-09-25"
+Marketing_Airline_Network,str,0.0,8,,,"UA, WN, AA"
+Operated_or_Branded_Code_Share_Partners,str,0.0,12,,,"UA_CODESHARE, WN, AA_CODESHARE"
+DOT_ID_Marketing_Airline,int64,0.0,8,19393.0,20436.0,"19977, 19393, 19805"
+IATA_Code_Marketing_Airline,str,0.0,8,,,"UA, WN, AA"
+Flight_Number_Marketing_Airline,int64,0.0,6497,1.0,9692.0,"4606, 4605, 4604"
+Originally_Scheduled_Code_Share_Airline,str,99.99,5,,,"G7, YV, C5"
+DOT_ID_Originally_Scheduled_Code_Share_Airline,float64,99.99,5,20363.0,20500.0,"20500.0, 20378.0, 20445.0"
+IATA_Code_Originally_Scheduled_Code_Share_Airline,str,99.99,5,,,"G7, YV, C5"
+Flight_Num_Originally_Scheduled_Code_Share_Airline,float64,99.99,42,3985.0,6321.0,"4593.0, 4585.0, 4578.0"
+Operating_Airline ,str,0.0,18,,,"G7, C5, YV"
+DOT_ID_Operating_Airline,int64,0.0,18,19393.0,20500.0,"20500, 20445, 20378"
+IATA_Code_Operating_Airline,str,0.0,18,,,"G7, C5, YV"
+Tail_Number,str,0.13,6128,,,"N561GJ, N538GJ, N523GJ"
+Flight_Number_Operating_Airline,int64,0.0,6497,1.0,9692.0,"4606, 4605, 4604"
+OriginAirportID,int64,0.0,367,10135.0,16869.0,"12264, 12266, 11618"
+OriginAirportSeqID,int64,0.0,367,1013507.0,1686902.0,"1226403, 1226604, 1161803"
+OriginCityMarketID,int64,0.0,343,30070.0,36422.0,"30852, 31453, 31703"
+Origin,str,0.0,367,,,"IAD, IAH, EWR"
+OriginCityName,str,0.0,361,,,"Washington, DC, Houston, TX, Newark, NJ"
+OriginState,str,0.0,52,,,"VA, TX, NJ"
+OriginStateFips,int64,0.0,52,1.0,78.0,"51, 48, 34"
+OriginStateName,str,0.0,52,,,"Virginia, Texas, New Jersey"
+OriginWac,int64,0.0,52,1.0,93.0,"38, 74, 21"
+DestAirportID,int64,0.0,367,10135.0,16869.0,"14524, 11140, 12323"
+DestAirportSeqID,int64,0.0,367,1013507.0,1686902.0,"1452402, 1114009, 1232306"
+DestCityMarketID,int64,0.0,343,30070.0,36422.0,"34524, 31140, 32323"
+Dest,str,0.0,367,,,"RIC, CRP, ILM"
+DestCityName,str,0.0,361,,,"Richmond, VA, Corpus Christi, TX, Wilmington, NC"
+DestState,str,0.0,52,,,"VA, TX, NC"
+DestStateFips,int64,0.0,52,1.0,78.0,"51, 48, 37"
+DestStateName,str,0.0,52,,,"Virginia, Texas, North Carolina"
+DestWac,int64,0.0,52,1.0,93.0,"38, 74, 36"
+CRSDepTime,int64,0.0,1172,5.0,2359.0,"845, 740, 1005"
+DepTime,float64,0.86,1377,1.0,2400.0,"841.0, 731.0, 958.0"
+DepDelay,float64,0.86,1128,-44.0,2537.0,"-4.0, -9.0, -7.0"
+DepDelayMinutes,float64,0.86,1089,0.0,2537.0,"0.0, 67.0, 53.0"
+DepDel15,float64,0.86,2,0.0,1.0,"0.0, 1.0"
+DepartureDelayGroups,float64,0.86,15,-2.0,12.0,"-1.0, 4.0, 3.0"
+DepTimeBlk,str,0.0,19,,,"0800-0859, 0700-0759, 1000-1059"
+TaxiOut,float64,0.9,168,1.0,175.0,"20.0, 16.0, 54.0"
+WheelsOff,float64,0.9,1379,1.0,2400.0,"901.0, 747.0, 1052.0"
+WheelsOn,float64,0.93,1439,1.0,2400.0,"929.0, 829.0, 1208.0"
+TaxiIn,float64,0.93,151,1.0,204.0,"10.0, 3.0, 7.0"
+CRSArrTime,int64,0.0,1259,1.0,2359.0,"951, 851, 1158"
+ArrTime,float64,0.93,1440,1.0,2400.0,"939.0, 832.0, 1211.0"
+ArrDelay,float64,1.22,1159,-94.0,2529.0,"-12.0, -19.0, 13.0"
+ArrDelayMinutes,float64,1.22,1080,0.0,2529.0,"0.0, 13.0, 74.0"
+ArrDel15,float64,1.22,2,0.0,1.0,"0.0, 1.0"
+ArrivalDelayGroups,float64,1.22,15,-2.0,12.0,"-1.0, -2.0, 0.0"
+ArrTimeBlk,str,0.0,19,,,"0900-0959, 0800-0859, 1100-1159"
+Cancelled,float64,0.0,2,0.0,1.0,"0.0, 1.0"
+CancellationCode,str,99.1,3,,,"C, B, A"
+Diverted,float64,0.0,2,0.0,1.0,"0.0, 1.0"
+CRSElapsedTime,float64,0.0,424,24.0,653.0,"66.0, 71.0, 113.0"
+ActualElapsedTime,float64,1.22,609,17.0,726.0,"58.0, 61.0, 133.0"
+AirTime,float64,1.22,583,8.0,641.0,"28.0, 42.0, 76.0"
+Flights,float64,0.0,1,1.0,1.0,1.0
+Distance,float64,0.0,1503,31.0,4983.0,"100.0, 201.0, 488.0"
+DistanceGroup,int64,0.0,11,1.0,11.0,"1, 2, 3"
+CarrierDelay,float64,77.77,860,0.0,2529.0,"67.0, 14.0, 16.0"
+WeatherDelay,float64,77.77,452,0.0,1252.0,"0.0, 38.0, 2.0"
+NASDelay,float64,77.77,514,0.0,1578.0,"7.0, 15.0, 6.0"
+SecurityDelay,float64,77.77,80,0.0,405.0,"0.0, 6.0, 32.0"
+LateAircraftDelay,float64,77.77,719,0.0,2367.0,"0.0, 39.0, 81.0"
+FirstDepTime,float64,99.23,1119,4.0,2400.0,"1036.0, 808.0, 1526.0"
+TotalAddGTime,float64,99.23,183,1.0,243.0,"109.0, 74.0, 8.0"
+LongestAddGTime,float64,99.23,176,1.0,233.0,"109.0, 74.0, 8.0"
+DivAirportLandings,int64,0.0,4,0.0,9.0,"0, 1, 2"
+DivReachedDest,float64,99.69,2,0.0,1.0,"1.0, 0.0"
+DivActualElapsedTime,float64,99.72,575,47.0,1464.0,"286.0, 387.0, 241.0"
+DivArrDelay,float64,99.72,535,25.0,1647.0,"187.0, 285.0, 153.0"
+DivDistance,float64,99.69,116,0.0,2556.0,"0.0, 67.0, 404.0"
+Div1Airport,str,99.68,195,,,"PIA, MKE, SYR"
+Div1AirportID,float64,99.68,195,10135.0,16232.0,"14108.0, 13342.0, 15096.0"
+Div1AirportSeqID,float64,99.68,195,1013507.0,1623203.0,"1410804.0, 1334207.0, 1509602.0"
+Div1WheelsOn,float64,99.68,906,1.0,2359.0,"759.0, 708.0, 945.0"
+Div1TotalGTime,float64,99.68,179,2.0,254.0,"107.0, 217.0, 77.0"
+Div1LongestGTime,float64,99.68,156,2.0,235.0,"107.0, 153.0, 61.0"
+Div1WheelsOff,float64,99.72,863,1.0,2400.0,"946.0, 1133.0, 1204.0"
+Div1TailNum,str,99.72,1467,,,"N553GJ, N506GJ, N17159"
+Div2Airport,str,100.0,8,,,"AVP, BNA, ORD"
+Div2AirportID,float64,100.0,8,10434.0,15323.0,"10434.0, 10693.0, 13930.0"
+Div2AirportSeqID,float64,100.0,8,1043406.0,1532305.0,"1043406.0, 1069303.0, 1393008.0"
+Div2WheelsOn,float64,100.0,8,57.0,2227.0,"1034.0, 1627.0, 257.0"
+Div2TotalGTime,float64,100.0,8,5.0,53.0,"15.0, 41.0, 5.0"
+Div2LongestGTime,float64,100.0,8,5.0,53.0,"10.0, 33.0, 5.0"
+Div2WheelsOff,float64,100.0,4,830.0,1848.0,"1150.0, 1820.0, 830.0"
+Div2TailNum,str,100.0,4,,,"N17146, N567WN, N941SW"
+Div3Airport,str,100.0,1,,,DEN
+Div3AirportID,float64,100.0,1,11292.0,11292.0,11292.0
+Div3AirportSeqID,float64,100.0,1,1129203.0,1129203.0,1129203.0
+Div3WheelsOn,float64,100.0,1,1106.0,1106.0,1106.0
+Div3TotalGTime,float64,100.0,1,12.0,12.0,12.0
+Div3LongestGTime,float64,100.0,1,12.0,12.0,12.0
+Div3WheelsOff,float64,100.0,0,,,
+Div3TailNum,float64,100.0,0,,,
+Div4Airport,float64,100.0,0,,,
+Div4AirportID,float64,100.0,0,,,
+Div4AirportSeqID,float64,100.0,0,,,
+Div4WheelsOn,float64,100.0,0,,,
+Div4TotalGTime,float64,100.0,0,,,
+Div4LongestGTime,float64,100.0,0,,,
+Div4WheelsOff,float64,100.0,0,,,
+Div4TailNum,float64,100.0,0,,,
+Div5Airport,float64,100.0,0,,,
+Div5AirportID,float64,100.0,0,,,
+Div5AirportSeqID,float64,100.0,0,,,
+Div5WheelsOn,float64,100.0,0,,,
+Div5TotalGTime,float64,100.0,0,,,
+Div5LongestGTime,float64,100.0,0,,,
+Div5WheelsOff,float64,100.0,0,,,
+Div5TailNum,float64,100.0,0,,,
+Duplicate,str,0.0,1,,,N

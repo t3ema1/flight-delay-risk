@@ -10,17 +10,18 @@ A traveler pays a small premium when they book. If the flight is badly delayed o
 | Head of Product | "Where should we launch first, and how do we explain the risk to customers?" |
 
 ## 2. Data sources
-- **BTS Reporting Carrier On-Time Performance.** BTS is the **Bureau of Transportation Statistics**, the statistics
-  agency of the US Department of Transportation. Every US airline with at least 0.5% of domestic scheduled passenger
-  revenue must report each domestic flight it operates, every month. One row = one flight, with scheduled and actual times,
-  delay minutes, cancellation and diversion flags, and delay causes.
-  URL pattern: `https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{YYYY}_{M}.zip`
-  (~27–30 MB ZIP per month, published ~2 months after month end; verified 2026-12-09: latest = Sep 2026).
+- **BTS Marketing Carrier On-Time Performance.** BTS is the **Bureau of Transportation Statistics**, the statistics
+  agency of the US Department of Transportation. Major US airlines report every domestic flight sold under their brand,
+  including flights operated by regional partners. One row = one flight, with the brand (marketing carrier), the airline
+  flying it (operating carrier), scheduled and actual times, delay minutes, cancellation and diversion flags, and delay causes.
+  URL pattern: `https://transtats.bts.gov/PREZIP/On_Time_Marketing_Carrier_On_Time_Performance_Beginning_January_2018_{YYYY}_{M}.zip`
+  (~33 MB ZIP per month, published ~2 months after month end; verified 2026-12-09: latest = Sep 2026).
+  *Chosen in Phase 2 over the Reporting Carrier file, which misses ~10% of flights (regional partners) and has no brand.*
 - **BTS lookup tables:** carrier codes → carrier names, airport IDs → airport names.
 - **OurAirports:** airport coordinates and size, for maps.
 - *(Optional)* **Open-Meteo** historical weather API.
 
-Scope: Jan 2023 → latest published month (~45 months, ~25M+ flights).
+Scope: Jan 2023 → latest published month (~45 months, ~28M flights).
 
 ## 3. Key definitions
 | Term | Definition |
@@ -111,7 +112,7 @@ A restaurant kitchen is a useful comparison:
 **Why have layers?**
 - If something looks wrong, you can trace it back to the raw data in staging.
 - Cleaning logic lives in **one** place (core), not copied into every report.
-- Power BI stays fast and simple because it reads small, pre-aggregated marts instead of 25M raw rows.
+- Power BI stays fast and simple because it reads small, pre-aggregated marts instead of 28M raw rows.
 
 **Star schema:** a central **fact** table of events (flights) with numbers you add up (delay minutes, counts), surrounded by
 **dimension** tables that describe them (who = carrier, where = airport/route, when = date/time). Power BI is designed to work

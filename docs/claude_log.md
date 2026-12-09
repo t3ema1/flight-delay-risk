@@ -14,3 +14,19 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
 - **Correct?:**
 - **What I had to fix:**
 - **Rating:**
+
+## Phase 2: Discovery (2026-12-09)
+- **Asked:** download one month, profile it, find the data traps.
+- **Claude did:** wrote a reusable downloader (`src/pipeline/download.py`) and profiling helpers; downloaded Sep 2026
+  (570,266 flights); profiled all 109 columns; tested 9 expected traps with evidence and found 5 new ones (unattributed
+  delays, US territories, "diverted then cancelled" code 9, thin routes, carrier list changes). Showed that dropping NULLs
+  would understate the claim rate by 43% (1.53% vs 2.68%). Found that BTS publishes a Marketing Carrier dataset and
+  recommended switching to it. Wrote the data dictionary with a keep/drop decision for each column.
+- **Follow-up (switched to the Marketing Carrier file):** Claude compared both files and found the Marketing file has
+  10.5% more flights (59,912 regional-partner flights missing from the Reporting file), which overturned its own earlier
+  "carrier stopped reporting" guess. It also traced the 12 unattributed delays to planes that returned to origin (code 9),
+  and corrected its first reading of code 9 ("diverted then cancelled"). Early signal: partner-operated Delta/United
+  flights have higher claim rates than the airlines' own flights.
+- **Correct?:**
+- **What I had to fix:**
+- **Rating:**

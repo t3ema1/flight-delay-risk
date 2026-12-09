@@ -26,11 +26,15 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 - `docs/`: brief, data dictionary, decisions, `claude_log.md`
 
 ## Data source
-- Monthly ZIP: `https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{YYYY}_{M}.zip`
-  (M has no leading zero). About 27–30 MB zipped, ~550–650k flights per month. Published about 2 months after month end.
+- **Marketing Carrier** file (decided in Phase 2; it has 10% more flights than the Reporting Carrier file, plus the brand):
+  `https://transtats.bts.gov/PREZIP/On_Time_Marketing_Carrier_On_Time_Performance_Beginning_January_2018_{YYYY}_{M}.zip`
+  (M has no leading zero). About 33 MB zipped, ~630k flights per month. Published about 2 months after month end.
+- Discovery results: `docs/discovery/findings_2026_09.md`. Column meanings: `docs/data_dictionary.md`.
 
 ## Known data traps: always handle these
-- Reporting carrier = **operating** carrier (e.g. SkyWest flies as Delta/United/American). Be explicit about which one is meant.
+- Two carriers per flight: **marketing** (brand on the ticket, used for pricing) and **operating** (who flies it; ~33% differ).
+  Always say which one is meant.
+- `DivAirportLandings = 9` = returned to origin (then cancelled, or flew late with all delay causes = 0).
 - Times are local `hhmm` integers; `2400` exists; flights cross midnight; airports are in different time zones.
 - Cancelled/diverted flights have NULL arrival delay. **Never drop them silently**: they are claims.
 - Delay-cause minutes are only filled when ArrDelay >= 15.
