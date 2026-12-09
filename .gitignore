@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Secrets / local config
+.env
+
+# Data (downloaded, reproducible via the pipeline)
+data/raw/**
+data/processed/**
+!data/**/
+!data/**/.gitkeep
+
+# Generated outputs
+logs/*.log
+reports/monthly/*
+!reports/monthly/.gitkeep
+
+# Power BI: keep PBIP source, ignore local cache/settings
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+*.pbix
+
+# OS / editor
+Thumbs.db
+.DS_Store

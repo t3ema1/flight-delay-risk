@@ -1,0 +1,52 @@
+# CLAUDE.md: Flight Delay Risk & Insurance Pricing
+
+Project memory for Claude Code. Keep this file short and current. The full project brief is in `docs/project_brief.md`.
+
+## What this project is
+Portfolio project. We are the first data analyst at a fictional travel-insurance startup that is launching
+flight-delay insurance. We use US DOT / BTS on-time data (Jan 2023 → latest month) to measure delay risk,
+design price tiers, build a Power BI dashboard and automate a monthly risk report.
+Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are in `docs/project_brief.md`.
+
+## Stack
+- Windows 10, PowerShell, VS Code
+- Python 3.12, virtual environment in `.venv` (run `.venv\Scripts\python`)
+- SQL Server 2025 Express (instance `localhost\SQLEXPRESS`, database `FlightRisk`, Windows authentication)
+  - Express limits: 50 GB per database, ~1.4 GB buffer memory. Use compact types and columnstore compression.
+  - Database files live on D:. C: has little free space, so never put data there.
+- Power BI Desktop only (no Service account). The report is saved as **PBIP** in `powerbi/`, never .pbix
+- Automation: Windows Task Scheduler → `python -m src.pipeline.run_monthly`
+
+## Folder layout
+- `data/raw/bts/`: monthly BTS ZIPs, kept zipped and never edited. `data/raw/lookups/`: carriers, airports
+- `sql/staging|core|marts|tests/`: numbered DDL/DML scripts (`01_...sql`) run in order
+- `src/pipeline/`: ingestion and orchestration. `src/analysis/`: reusable analysis functions
+- `notebooks/`: exploration only. Logic that gets reused moves into `src/`
+- `reports/monthly/`: generated monthly risk reports. `logs/`: pipeline logs
+- `docs/`: brief, data dictionary, decisions, `claude_log.md`
+
+## Data source
+- Monthly ZIP: `https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{YYYY}_{M}.zip`
+  (M has no leading zero). About 27–30 MB zipped, ~550–650k flights per month. Published about 2 months after month end.
+
+## Known data traps: always handle these
+- Reporting carrier = **operating** carrier (e.g. SkyWest flies as Delta/United/American). Be explicit about which one is meant.
+- Times are local `hhmm` integers; `2400` exists; flights cross midnight; airports are in different time zones.
+- Cancelled/diverted flights have NULL arrival delay. **Never drop them silently**: they are claims.
+- Delay-cause minutes are only filled when ArrDelay >= 15.
+- Join airports on the stable `AirportID`, not the IATA code (codes can change).
+- Avoid fan-out joins; state the grain of every table and query.
+
+## Business definitions (single source of truth)
+- **On-time**: arrival delay < 15 min (official DOT definition). Cancelled/diverted are not on-time.
+- **Claim event**: arrival delay >= 180 min OR cancelled OR diverted. Threshold is a business assumption and must stay configurable.
+- **Claim rate** = claim events / scheduled flights.
+- **Expected payout per policy** = claim rate × payout amount.
+- **Premium** = expected payout / target loss ratio (default loss ratio 0.60).
+
+## Conventions
+- SQL: schemas `stg`, `core`, `mart`; snake_case; every script can be re-run safely (idempotent).
+- Python: type hints, logging (no print in pipeline code), config read from `.env` via python-dotenv.
+- Loads are incremental by month: delete-and-reload a month so re-runs never duplicate data.
+- Never commit data, `.env`, or the database. Secrets live only in `.env`.
+- After each phase, add an entry to `docs/claude_log.md`.

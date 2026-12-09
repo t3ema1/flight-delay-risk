@@ -1,0 +1,23 @@
+# ✈️ US Flight Delay Risk & Insurance Pricing
+
+> 🚧 Work in progress. Portfolio project: an end-to-end data analysis using SQL Server, Python and Power BI on US DOT flight data.
+
+**Business question:** a (fictional) travel-insurance startup wants to sell flight-delay insurance. Which flights are risky,
+how should policies be priced, and how do we keep prices current as conditions change?
+
+**Stack:** Python · SQL Server Express · Power BI Desktop (PBIP) · Windows Task Scheduler
+
+**Data:** [BTS On-Time Performance](https://www.transtats.bts.gov/), Jan 2023 → latest month (~25M flights)
+
+See [docs/project_brief.md](docs/project_brief.md) for the questions, definitions and architecture.
+
+## Setup
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env
+```
+Install SQL Server 2025 Express and ODBC Driver 18 (steps in `docs/setup_sql_server.md`), then create the database:
+```powershell
+.venv\Scripts\python scripts\check_db_connection.py
+```
