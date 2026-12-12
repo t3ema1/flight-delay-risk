@@ -21,6 +21,7 @@ SCHEMA_SCRIPTS = [
     "core/02_fact_flights.sql",
     "core/03_usp_load_month.sql",
     "marts/01_mart_views.sql",
+    "marts/02_flights_enriched.sql",
 ]
 
 

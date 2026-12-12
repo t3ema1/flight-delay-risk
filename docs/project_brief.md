@@ -68,8 +68,9 @@ don't trust a rate based on 12 flights. Statistical tests confirm which factors 
 **In plain words:** turn the risk into 3–4 simple price levels.
 **Why the business cares:** customers and sales teams can't work with 10,000 different prices. Tiers like
 Low / Medium / High / Very high are easy to explain, and each tier gets a premium that is profitable on average.
-**How we measure it:** group route-carrier-hour segments into tiers by claim rate, compute each tier's expected payout and
-premium, and back-test: *if we had sold these policies last year, would we have made money?*
+**How we measure it:** group flights into tiers by predicted claim rate (from month, departure time, airline, departure
+airport and the other Q3 factors), compute each tier's expected payout and premium, and back-test: *if we had sold these
+policies last year, would we have made money?*
 **Example output:** "Tier A (60% of flights): claim rate 1.1%, premium $1.99. Tier D (5% of flights): claim rate 9%, premium $14.99."
 
 ### Q5: Monitoring

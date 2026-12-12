@@ -59,6 +59,15 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 - Core load + tests in `sql/tests/` run in ONE transaction; any `error` test rolls the month back.
 - `scripts\db_report.py` shows the load log, test results and table sizes.
 
+## Analysis (Phase 4)
+- Summary: `reports/analysis/phase4_findings.md` (written for non-technical readers; keep it that way).
+  Interview talking points: `docs/interview_notes.md`. Modules in `src/analysis/` (q1_q2, q3_q4, q5); charts in `reports/figures/`.
+- Pull aggregates via `src/analysis/data.py` (`aggregate()` on `mart.v_flights_enriched`, cached as Parquet in
+  data/processed/analysis_cache). Never load raw flights into pandas.
+- Pricing scope = active brands only (`is_active_brand = 1`). Train Oct 2023–Sep 2025, test Oct 2025–Sep 2026.
+- Chart style in `src/analysis/charts.py` (validated palette, fixed series order). Chart titles state the finding, and
+  must be computed from the data or checked against it.
+
 ## Conventions
 - SQL: schemas `stg`, `core`, `mart`; snake_case; every script can be re-run safely (idempotent).
 - Python: type hints, logging (no print in pipeline code), config read from `.env` via python-dotenv.

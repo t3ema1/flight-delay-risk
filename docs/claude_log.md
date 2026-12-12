@@ -27,6 +27,9 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
   "carrier stopped reporting" guess. It also traced the 12 unattributed delays to planes that returned to origin (code 9),
   and corrected its first reading of code 9 ("diverted then cancelled"). Early signal: partner-operated Delta/United
   flights have higher claim rates than the airlines' own flights.
+- **Correct?:**
+- **What I had to fix:**
+- **Rating:**
 
 ## Phase 3: Ingestion & modeling (2026-12-09)
 - **Asked:** load all months into SQL Server and build the layers.
@@ -45,6 +48,42 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
 - **Correct?:**
 - **What I had to fix:**
 - **Rating:**
+
+## Phase 4: Analysis (2026-12-09)
+- **Asked:** answer Q1–Q5.
+- **Claude did:** built an enriched analysis view, a cached aggregate-query layer and a shared chart style; produced
+  11 charts and result tables. Fitted a binomial GLM (logistic regression on aggregated cells) for risk drivers, built
+  4 pricing tiers, and back-tested them on a held-out year. Decomposed the latest year's risk increase.
+- **Self-corrections:** chart titles written before seeing the data were wrong twice (Florida vs Washington airports;
+  "9 of 12" vs 8 of 12 months). Claude caught both when reviewing its output and changed titles to be computed
+  from the data. It also replaced a guessed "98% of flights" with the computed 99.8%. It overturned its own Phase 2
+  hypothesis that partner-operated flights are riskier (the model shows no effect once time and airport are controlled).
+- **Revision after user feedback:** the Q3 charts (deviance share, odds ratios on a log scale) were too technical for a
+  non-technical reader, and one title left out the second-biggest factor. Q3 was re-presented as "like-for-like claim
+  chance" in plain percentages (partial dependence from the same model), in 4 new charts. The technical tables moved to an
+  appendix. A cancellation-reasons chart was added to Q2, and an overstated Q2 title was corrected.
+- **Portfolio review (user request):**
+  - Main report cut from 15 to 11 charts. Removed: four-line seasonality, claim rate by hour, cause share by month,
+    like-for-like airport (duplicates). Moved the partner chart to the appendix.
+  - Added a claim-trend chart and a loss-ratio chart.
+  - Replaced jargon in labels: NAS, carrier, pp, training/test years.
+  - Added city names to airport codes, and fixed an overlapping legend and a text-encoding slip.
+  - Verified the Nov 2025 spike against news sources: FAA flight cuts at 40 airports during the shutdown.
+  - Rewrote the findings report in plain language, with key terms, recommendations and limits.
+  - Added `docs/interview_notes.md`.
+- **Trend adjustment removed (user request):** it was hard to explain, and its check was circular (the trend was measured
+  on the same year it was tested on). Replaced with a simpler recommendation: re-check prices every month.
+- **Wrong conclusion found through a user question:** Claude had reported that tiers "beat" a flat price (71% vs 79% loss
+  ratio). The user asked why. Claude recalculated with exact prices and found 79% for both: the gap came from rounding
+  prices up to .99. Chart, report and interview notes were corrected to show the real benefit: each risk group pays for
+  its own claims.
+- **Q4 re-checked against the brief (user request):** the report never directly answered "would we have made money?" or
+  said which flights get which price. Added two charts (tiers by month, money per policy) and dollar totals. Moved the
+  flat-price chart to the detailed results. Found that the recommended 4-factor pricing had never been tested (the
+  back-test used 7 factors); tested it, and the result is almost the same. Updated the Q4 method line in the brief to
+  match what was done.
+- **Honesty points:** reported a modest AUC (0.63), flagged that both tiered and flat prices miss the loss-ratio target
+  because of the 28% trend, labelled the trend adjustment as in-sample, and marked the Nov 2025 explanation as unverified.
 - **Correct?:**
 - **What I had to fix:**
 - **Rating:**
