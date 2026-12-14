@@ -1,0 +1,12 @@
+/// SQL Server instance
+expression SqlServer = "localhost\SQLEXPRESS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3852238d-5d28-59c5-8c98-52d5f3ca5ef2
+
+	annotation PBI_ResultType = Text
+
+/// Database name
+expression SqlDatabase = "FlightRisk" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bddb92bb-05d2-5bf2-8566-c05bc572ca9c
+
+	annotation PBI_ResultType = Text
+

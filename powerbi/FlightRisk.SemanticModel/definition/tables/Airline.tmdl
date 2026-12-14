@@ -1,0 +1,67 @@
+/// Airline brands that sell tickets (not the partner that flies the plane).
+table Airline
+	lineageTag: 40099c36-4f9b-5d45-8a40-ec9e323e15a1
+
+	column airline_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 3b94c3b1-9ee4-5d16-a50e-c2028f2b1441
+		summarizeBy: none
+		sourceColumn: airline_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Airline
+		dataType: string
+		lineageTag: c8645918-de88-529f-a7fa-6e5249731fb0
+		summarizeBy: none
+		sourceColumn: airline_short
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Airline full name'
+		dataType: string
+		lineageTag: d85a7c88-8005-51d9-883f-8ee050d506d0
+		summarizeBy: none
+		sourceColumn: airline_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Airline code'
+		dataType: string
+		lineageTag: 7881ff57-265a-53ce-a0d8-30308b704e60
+		summarizeBy: none
+		sourceColumn: airline_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Airline type'
+		dataType: string
+		lineageTag: 19eea918-4712-5c47-a390-09b27c6b41e3
+		summarizeBy: none
+		sourceColumn: airline_type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Yes = the airline still has flights in the latest month.
+	column 'Still flying'
+		dataType: string
+		lineageTag: 0a7ef388-d92b-5032-acfc-67bf6e1c7d04
+		summarizeBy: none
+		sourceColumn: is_still_flying
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Airline = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="mart", Item="pbi_airline"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

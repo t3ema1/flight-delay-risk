@@ -1,0 +1,20 @@
+relationship c545e82b-d185-5acd-ace4-06e26af69307
+	fromColumn: Flights.month_start
+	toColumn: Date.Date
+
+relationship 4a07f5a3-b02b-5bf3-a452-580d51528c4e
+	fromColumn: Flights.airline_id
+	toColumn: Airline.airline_id
+
+relationship 1eb6f794-f5ad-584e-8544-de0a6a268a71
+	fromColumn: Flights.airport_id
+	toColumn: Airport.airport_id
+
+relationship 8787f0ab-9265-5db8-9892-e6bda6d17b4d
+	fromColumn: Flights.dep_hour
+	toColumn: 'Departure time'.dep_hour
+
+relationship d09005de-aec8-5474-a586-02439e78df17
+	fromColumn: Flights.tier_id
+	toColumn: 'Price tier'.tier_id
+

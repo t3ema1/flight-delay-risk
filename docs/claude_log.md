@@ -87,3 +87,33 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
 - **Correct?:**
 - **What I had to fix:**
 - **Rating:**
+
+## Phase 5: Power BI dashboard (2026-12-12)
+- **Asked for:** a five-page Power BI dashboard covering Q1-Q5, with a price finder.
+- **What Claude did:** saved the price tiers and a flight summary in SQL Server, then wrote the Power BI model
+  (6 tables, 41 formulas in the first version) and five pages as PBIP files. Opened it in Power BI Desktop, refreshed it and checked each page.
+- **Problems found and fixed:**
+  - The first data source took over 6 minutes to read, because SQL Server sorted all 28M flights. Replaced with a stored
+    summary table that each monthly load updates.
+  - Four formulas failed on first opening: `Before` is a reserved word in DAX.
+  - Money labels showed wrong text ("$923,688.1,,M"), and the page titles were cut off.
+  - With LaGuardia selected, a headline named an airline that doesn't fly there as the lowest. Found by testing filters.
+- **Checks:** figures recalculated from the raw flights match Power BI (cards, airlines, months, hours, tiers, airport
+  rises, 26,270 price finder combinations). September 2026 was re-loaded to test the changed loader; totals were identical.
+- **Portfolio review (user request, 2026-12-13):** the user asked for six things: readable for non-technical people, a clear
+  business objective, key figures visible at once, every chart answering a business question, useful filters and
+  drill-downs, and risks that are easy to spot. What was missing and what changed:
+  - Page 1 never mentioned insurance or money. It now asks "Can we sell flight-delay insurance and make money?", and every
+    key figure is compared with the target or the year before.
+  - Added a "What needs attention" panel, warning colors, a chart of claims against what the prices assumed, the money
+    kept per airline, and an airport watch list. This brought out risks the first version hid: the cheapest tier keeps
+    only $9 of every $100, and LaGuardia and JFK lost money over the whole year.
+  - Added a page with one airport's details (Drill through), hours inside time of day (Drill down) and a Clear filters button.
+  - Fixed text that became wrong when filtered. For example, the page said weather is the main reason for cancellations,
+    which is not true for Delta, Alaska or JetBlue.
+  - The new figures were checked against the raw flights again, and unusual selections (tiny airports, an airline that
+    doesn't serve the airport) were tested.
+- **User decision:** Power BI connects to the local SQL Server without encryption, because both are on the same PC.
+- **Correct?:**
+- **What I had to fix:**
+- **Rating:**

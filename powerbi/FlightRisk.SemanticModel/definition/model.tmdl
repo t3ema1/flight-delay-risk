@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["SqlServer", "SqlDatabase", "Flights", "Date", "Airline", "Airport", "Departure time", "Price tier"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Flights
+ref table Date
+ref table Airline
+ref table Airport
+ref table 'Departure time'
+ref table 'Price tier'
+
+ref cultureInfo en-US
+

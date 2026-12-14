@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "ecd8893577405c12adb3",
+  "displayName": "Monitoring",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F5F6F8'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0.0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#FFFFFF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0.0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "97f6e17637e3562880a3",
+      "target": "5c9f78eca6935883a055",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ea6b71404eba5bc193fc",
+      "target": "5c9f78eca6935883a055",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b7806bea500f5a339617",
+      "target": "5c9f78eca6935883a055",
+      "type": "NoFilter"
+    }
+  ]
+}

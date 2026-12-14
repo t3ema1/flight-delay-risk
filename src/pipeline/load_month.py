@@ -6,7 +6,8 @@ Steps:
     1. download the ZIP if missing
     2. read the needed columns and validate the file (columns present, dates inside the month)
     3. replace stg.flights and the reference tables
-    4. in ONE transaction: core.usp_load_month + data-quality tests -> commit, or roll back on any error
+    4. in ONE transaction: core.usp_load_month + data-quality tests + Power BI summary for the month
+       -> commit, or roll back on any error
     5. record the run in ops.load_log and ops.dq_results
 """
 from __future__ import annotations
@@ -154,6 +155,8 @@ def load_month(load_month_text: str) -> int:
                     f"{r.test_name} ({r.failed_rows} rows: {r.details})" for r in errors.itertuples()))
             loaded = cur.execute("SELECT COUNT_BIG(*) FROM core.fact_flights WHERE load_month = ?",
                                  load_month_text).fetchone()[0]
+            # same transaction: the Power BI summary can never disagree with the flights
+            cur.execute("SET NOCOUNT ON; EXEC mart.usp_refresh_flight_summary @load_month = ?", load_month_text)
             work.commit()
         except Exception:
             work.rollback()

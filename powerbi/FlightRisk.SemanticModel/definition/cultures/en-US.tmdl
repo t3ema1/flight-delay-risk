@@ -1,0 +1,305 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "flights.arrived_3_hours_late": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Arrived 3+ hours late"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "3+ hours late": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.claim_rate": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Claim rate"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Flights with a claim": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.cancelled_weather": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Cancelled: weather"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weather": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.cancelled_airline": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Cancelled: airline"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Airline issues": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.cancelled_air_traffic": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Cancelled: air traffic"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Air traffic and congestion": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.paid_out_per_policy": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Paid out per policy"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Paid out in claims": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.kept_per_policy": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Kept per policy"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Kept (before running costs)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.weakest_busy_airports": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Weakest busy airports"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Kept of $100": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.weakest_busy_airports_change": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Weakest busy airports: change"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Claims vs year before": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.claim_rate_year_before": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Claim rate (year before)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Year before": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.claim_rate_latest_year": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Claim rate (latest year)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Latest year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.money_kept_in_the_month": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Money kept in the month"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Money kept": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.claims_priced_for": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Claims priced for"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "What the prices assumed": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.actual_claims": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Actual claims"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "What happened": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

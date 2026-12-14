@@ -1,0 +1,135 @@
+/// Calendar with one row per day.
+table Date
+	lineageTag: 0cfc4d25-d394-5388-9729-1c5874c44a6c
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 361016e7-eac9-557b-84e9-1200015a3e8e
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: b859f717-e960-54c5-9764-25c6d52f26ac
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4cf0ceb6-bfe2-5ad3-a87c-b78b808f1459
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: a8456016-0d24-5ea5-bd77-4e6ea47f8a7f
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: 'Month number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: ce27c4f3-54c7-5c21-9fd3-3f35a3ecc9c0
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column Season
+		dataType: string
+		lineageTag: 9412893a-29b2-57bd-aca7-eae2af3d122a
+		summarizeBy: none
+		sourceColumn: season
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month order in latest year'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6855dda9-cb4c-5526-86aa-752b684b1e76
+		summarizeBy: none
+		sourceColumn: month_order_latest_year
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Months in the order of the latest 12 months, starting with the oldest.
+	column 'Month (latest year)' = 'Date'[Month]
+		lineageTag: 6d68b464-482d-557a-be7f-6627e146a1df
+		summarizeBy: none
+		sortByColumn: 'Month order in latest year'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 0 = latest 12 months, 1 = the 12 months before, and so on.
+	column 'Year window'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c699e615-65e2-5293-821c-26f390d98c52
+		summarizeBy: none
+		sourceColumn: year_window
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Period order' = -'Date'[Year window]
+		isHidden
+		formatString: 0
+		lineageTag: 802c88a8-b432-5221-a1df-6f7ff86c4fa0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '12-month period'
+		dataType: string
+		lineageTag: 2d27c285-a30b-5bc1-b9ce-f9c362c0f87d
+		summarizeBy: none
+		sourceColumn: period_label
+		sortByColumn: 'Period order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Full year'
+		dataType: string
+		isHidden
+		lineageTag: fe8ba17a-67bc-5a31-91bd-6bb3e1cd70da
+		summarizeBy: none
+		sourceColumn: is_full_year
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Yes = months that were not used to set the prices. Money formulas only use these.
+	column 'After pricing'
+		dataType: string
+		lineageTag: 9f154d07-fbff-5b20-9bbb-a5bbddf512ba
+		summarizeBy: none
+		sourceColumn: is_after_pricing
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="mart", Item="pbi_date"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

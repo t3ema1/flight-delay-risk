@@ -1,0 +1,64 @@
+/// Scheduled departure hour (local time), grouped into six times of day.
+table 'Departure time'
+	lineageTag: cfc29b03-343b-5be0-8ab3-e11ea0b44909
+
+	column dep_hour
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: e7e5d983-f0fe-5427-90c6-fd618059e1e2
+		summarizeBy: none
+		sourceColumn: dep_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2099f205-b16e-5c73-a55f-fa2100e8c7d5
+		summarizeBy: none
+		sourceColumn: hour_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Departure hour'
+		dataType: string
+		lineageTag: bb0b3812-e213-5bdf-8b5c-e3226e5ea51c
+		summarizeBy: none
+		sourceColumn: hour_label
+		sortByColumn: hour_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7e99c2c5-f957-5fc1-959c-5df8a58a5cc1
+		summarizeBy: none
+		sourceColumn: band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Time of day'
+		dataType: string
+		lineageTag: 04f05609-0031-58ca-9a83-4b24b8ef3129
+		summarizeBy: none
+		sourceColumn: band_name
+		sortByColumn: band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Departure time' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="mart", Item="pbi_departure_time"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

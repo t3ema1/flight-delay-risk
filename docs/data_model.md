@@ -33,7 +33,7 @@ object name has a prefix: `stg.flights`, `core.fact_flights`, `mart.v_flights_en
 |---|---|---|---|---|
 | `stg` staging | Land one month of raw data **exactly as BTS sent it** (51 selected columns, original names like `ArrDelayMinutes`), so it can be checked before it touches anything important | `stg.flights`, `stg.carrier_ref`, `stg.airport_ref` | **Emptied and refilled every load** (only one month at a time) | Only the load procedure |
 | `core` | The **single source of truth**: cleaned, typed, renamed and enriched data for all months, in a star schema (section 2) | `fact_flights`, `dim_carrier`, `dim_airport`, `dim_route`, `dim_date`; procedures `usp_load_month`, `usp_refresh_claim_flag` | **Permanent**, grows by one month each load | Mart views, quality tests |
-| `mart` | **Business-friendly views** that join and label core data so consumers don't repeat the logic. A view stores no data, only a saved query, so it's always up to date | `v_monthly_kpis_by_brand` (one row per month × brand with KPIs), `v_flights_enriched` (one row per flight with all labels joined; used by Phase 4 analysis and Power BI) | Recomputed every time it's queried | Power BI, Python analysis |
+| `mart` | **Business-friendly views** that join and label core data so consumers don't repeat the logic. A view stores no data, only a saved query, so it's always up to date | `v_monthly_kpis_by_brand` (one row per month × brand with KPIs), `v_flights_enriched` (one row per flight with all labels joined; used by the Phase 4 analysis). Phase 5 added three small **tables** and the `pbi_*` views for Power BI (section 7) | Views are recomputed every time they're queried; the summary table is refreshed by each monthly load | Power BI, Python analysis |
 | `ops` operations | **Run the pipeline and record what happened** | `config` (settings such as claim threshold = 180 min), `load_log` (one row per load attempt: month, rows, status, timing), `dq_results` (one row per quality test per load) | Permanent history | You, `db_report.py`, the future monitoring report |
 
 **Why bother with layers?**
@@ -140,7 +140,8 @@ JOIN core.dim_date    d ON d.date_key   = f.date_key
 WHERE d.year_month = '2026-07'
 GROUP BY c.carrier_name;
 ```
-In practice, Python and Power BI read `mart.v_flights_enriched`, which already contains these joins.
+In practice, Python reads `mart.v_flights_enriched`, which already contains these joins. Power BI reads the smaller
+`mart.pbi_*` views (section 7).
 
 **Integrity without foreign keys.** The tables have no declared foreign-key constraints, because they would slow
 down bulk loading into the columnstore. Instead, the `no_orphan_keys` test checks after every load that each fact row
@@ -170,6 +171,8 @@ This is the journey of one month through the layers:
    dimensions, deletes that month from the fact table, and inserts it again with all business flags computed.
    Then it runs the data-quality tests in `sql/tests/`. If any **error**-level test fails, **everything rolls back**,
    so `core` never holds a bad month. A *transaction* is all-or-nothing: either every step is kept, or none is.
+   The same transaction also refreshes that month in `mart.flight_summary`, so the dashboard's numbers always match
+   the flights.
 6. **Record the run** in `ops.load_log`, and every test result in `ops.dq_results`.
 
 Because step 5 deletes before inserting, re-running a month replaces it and never duplicates rows. A load that is
@@ -205,6 +208,27 @@ See `docs/discovery/phase3_load_findings.md`.
 .venv\Scripts\python scripts\setup_database.py               # create/update all objects
 .venv\Scripts\python -m src.pipeline.load_month 2026-09       # load one month
 .venv\Scripts\python scripts\backfill_load.py 2023-01 2026-09 # load a range (skips months already loaded)
+.venv\Scripts\python -m src.analysis.price_tiers              # recalculate and save the price tiers
 .venv\Scripts\python scripts\db_report.py 2026-09             # load log, test results, sizes, KPIs
 .venv\Scripts\python scripts\check_consistency.py             # cross-month checks -> docs/discovery/consistency_report.md
 ```
+
+## 7. What Power BI reads (Phase 5)
+Power BI doesn't import 28M flights. It reads a summary: one row per **month x airline x departure airport x departure
+hour**, about 481,000 rows. Every count and every minute in it can be added up, so rates stay exact.
+
+| Object | What it holds |
+|---|---|
+| `mart.flight_summary` (table) | The summed-up flights. A table and not a view, because summing 28M flights on every refresh took over 6 minutes; reading the table takes about 4 seconds |
+| `mart.price_tier` (table) | The 4 price levels: price, expected claim rate, payout, and the months the prices are based on |
+| `mart.price_list` (table) | The tier for each airline x airport x month x time of day (23,616 combinations). Airports outside the 40 busiest share one entry |
+| `mart.pbi_flights`, `pbi_date`, `pbi_airline`, `pbi_airport`, `pbi_departure_time`, `pbi_price_tier` (views) | The star schema Power BI imports: one fact and five dimensions |
+
+**When to refresh what**
+- New month loaded: the summary updates by itself. Then open `powerbi/FlightRisk.pbip` and click **Refresh**.
+- Claim definition changed: run `core.usp_refresh_claim_flag`, then `EXEC mart.usp_refresh_flight_summary;` (all months),
+  then `price_tiers`, then refresh Power BI.
+- New prices: run `price_tiers`, then refresh Power BI.
+
+**The report covers the 8 airlines still flying**, through one filter on all pages. The all-time claim rate is 3.3% with
+or without the two airlines that stopped (Spirit, Hawaiian).

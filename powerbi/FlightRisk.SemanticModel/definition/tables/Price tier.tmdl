@@ -1,0 +1,73 @@
+/// The four price tiers and the assumptions behind them.
+table 'Price tier'
+	lineageTag: a83a5c27-bf4a-5ff3-b77f-49ffd6962298
+
+	column tier_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: e5fdb3de-4e0a-5953-a040-464c77f86d1e
+		summarizeBy: none
+		sourceColumn: tier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tier
+		dataType: string
+		lineageTag: 9b30143a-b196-5ff2-867f-ea1145ea284d
+		summarizeBy: none
+		sourceColumn: tier_name
+		sortByColumn: tier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Price
+		dataType: double
+		formatString: \$0.00
+		lineageTag: abdab3d3-4e49-5494-ac4f-e9ddfdffdc39
+		summarizeBy: none
+		sourceColumn: price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Expected claim rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8c1ac48c-4890-5453-887b-ed98d9cdedca
+		summarizeBy: none
+		sourceColumn: expected_claim_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column Payout
+		dataType: double
+		isHidden
+		formatString: \$0
+		lineageTag: 0a3d6b41-2a99-5b19-8f35-a3a0dc4be4c3
+		summarizeBy: none
+		sourceColumn: payout_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Target share paid out'
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: 88b5c003-e3da-5eed-b52a-67677feb12cb
+		summarizeBy: none
+		sourceColumn: target_loss_ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Price tier' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="mart", Item="pbi_price_tier"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

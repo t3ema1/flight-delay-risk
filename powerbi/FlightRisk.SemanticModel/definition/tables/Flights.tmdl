@@ -1,0 +1,706 @@
+/// Summary of all flights: one row per month, airline, departure airport and departure hour. Holds all formulas.
+table Flights
+	lineageTag: 7091d6f0-a598-592b-a0aa-b76a6de2012d
+
+	/// Number of scheduled flights.
+	measure Flights = SUM(Flights[flight_count])
+		formatString: #,0
+		displayFolder: 1 Basics
+		lineageTag: 13a79b5c-f188-5d2d-9791-5988c13b066e
+
+	/// Flights that would lead to a claim: cancelled, diverted or 3+ hours late.
+	measure Claims = SUM(Flights[claim_count])
+		formatString: #,0
+		displayFolder: 1 Basics
+		lineageTag: b89ad672-8baf-5368-b1f8-07ebc9b63402
+
+	/// Share of scheduled flights that would lead to a claim.
+	measure 'Claim rate' = DIVIDE([Claims], [Flights])
+		formatString: 0.0%
+		displayFolder: 1 Basics
+		lineageTag: 732e356b-56b0-5949-9d91-e808b5cad41d
+
+	/// Share of completed flights that arrived less than 15 minutes late (official US definition).
+	measure 'On-time rate' = DIVIDE(SUM(Flights[on_time_count]), SUM(Flights[completed_count]))
+		formatString: 0.0%
+		displayFolder: 1 Basics
+		lineageTag: 31f63d19-fb31-5ebd-b63a-fc565d2713f4
+
+	/// Share of scheduled flights that were cancelled.
+	measure Cancelled = DIVIDE(SUM(Flights[cancelled_count]), [Flights])
+		formatString: 0.0%
+		displayFolder: 1 Basics
+		lineageTag: cd1ec1b4-3953-5ca0-9d44-e43029d9926e
+
+	/// Share of scheduled flights that arrived 3 or more hours late.
+	measure 'Arrived 3+ hours late' = DIVIDE(SUM(Flights[very_late_count]), [Flights])
+		formatString: 0.0%
+		displayFolder: 1 Basics
+		lineageTag: d82e5e38-9b7c-5458-ab77-82c1c98511ad
+
+	/// Share of scheduled flights that landed at another airport.
+	measure Diverted = DIVIDE(SUM(Flights[diverted_count]), [Flights])
+		formatString: 0.0%
+		displayFolder: 1 Basics
+		lineageTag: 3fdbbd9b-6aa5-582d-a416-123654d2c842
+
+	/// Minutes of delay per flight because the plane arrived late from its previous flight.
+	measure 'Late incoming plane' = DIVIDE(SUM(Flights[late_plane_min]), [Flights])
+		formatString: 0.0
+		displayFolder: 2 Causes
+		lineageTag: c68300ae-9c29-5260-98de-f0979c2e6cce
+
+	/// Minutes of delay per flight caused by the airline (crew, maintenance, baggage).
+	measure 'Airline issues' = DIVIDE(SUM(Flights[airline_min]), [Flights])
+		formatString: 0.0
+		displayFolder: 2 Causes
+		lineageTag: d20c6904-32be-5e7d-af3b-2757beeb67f8
+
+	/// Minutes of delay per flight caused by air traffic control and busy airports.
+	measure 'Air traffic and congestion' = DIVIDE(SUM(Flights[air_traffic_min]), [Flights])
+		formatString: 0.0
+		displayFolder: 2 Causes
+		lineageTag: 64e68d48-2c6d-596e-8237-a2c89315b16f
+
+	/// Minutes of delay per flight caused by extreme weather.
+	measure 'Extreme weather' = DIVIDE(SUM(Flights[weather_min]), [Flights])
+		formatString: 0.0
+		displayFolder: 2 Causes
+		lineageTag: d847f0e2-909f-5b17-b344-91ed41393004
+
+	/// Share of scheduled flights cancelled because of weather.
+	measure 'Cancelled: weather' = DIVIDE(SUM(Flights[cancelled_weather]), [Flights])
+		formatString: 0.0%
+		displayFolder: 2 Causes
+		lineageTag: 877aadda-3600-5e61-8c40-46f120969f62
+
+	/// Share of scheduled flights cancelled by the airline.
+	measure 'Cancelled: airline' = DIVIDE(SUM(Flights[cancelled_airline]), [Flights])
+		formatString: 0.0%
+		displayFolder: 2 Causes
+		lineageTag: fa1b1a9d-7869-5300-9812-50e711431002
+
+	/// Share of scheduled flights cancelled because of air traffic limits.
+	measure 'Cancelled: air traffic' = DIVIDE(SUM(Flights[cancelled_air_traffic]), [Flights])
+		formatString: 0.0%
+		displayFolder: 2 Causes
+		lineageTag: a00eba8b-7aee-5653-ad4d-7c68fffe3678
+
+	/// Share of all cancellations caused by weather.
+	measure 'Weather share of cancellations' = DIVIDE(SUM(Flights[cancelled_weather]), SUM(Flights[cancelled_count]))
+		formatString: 0%
+		displayFolder: 2 Causes
+		lineageTag: 75bb1cf2-1051-5655-808b-28380cc3f31e
+
+	/// Share of all delay minutes caused by extreme weather.
+	measure 'Weather share of delay minutes' =
+			VAR AllMinutes = SUM(Flights[late_plane_min]) + SUM(Flights[airline_min]) + SUM(Flights[air_traffic_min]) + SUM(Flights[weather_min]) + SUM(Flights[security_min])
+			RETURN DIVIDE(SUM(Flights[weather_min]), AllMinutes)
+		formatString: 0%
+		displayFolder: 2 Causes
+		lineageTag: 0f0aee24-3a16-5f4d-8570-4de846ce52e6
+
+	/// Flights in the latest 12 months.
+	measure 'Flights (latest year)' = CALCULATE([Flights], 'Date'[Year window] = 0)
+		formatString: #,0
+		displayFolder: 3 Latest year
+		lineageTag: 6392c91e-cd10-56c5-b95b-8600fb964319
+
+	/// Flights in the 12 months before the latest 12.
+	measure 'Flights (year before)' = CALCULATE([Flights], 'Date'[Year window] = 1)
+		formatString: #,0
+		displayFolder: 3 Latest year
+		lineageTag: e681fd7b-a47e-5110-b37e-7a259dfc89b2
+
+	/// Claim rate in the latest 12 months.
+	measure 'Claim rate (latest year)' = CALCULATE([Claim rate], 'Date'[Year window] = 0)
+		formatString: 0.0%
+		displayFolder: 3 Latest year
+		lineageTag: 980eec66-8244-5f86-a520-b97e0aa997f8
+
+	/// Claim rate in the 12 months before the latest 12.
+	measure 'Claim rate (year before)' = CALCULATE([Claim rate], 'Date'[Year window] = 1)
+		formatString: 0.0%
+		displayFolder: 3 Latest year
+		lineageTag: caf8ae9e-af36-511d-b70a-e1a4ba90886d
+
+	/// Cancelled share in the latest 12 months.
+	measure 'Cancelled (latest year)' = CALCULATE([Cancelled], 'Date'[Year window] = 0)
+		formatString: 0.0%
+		displayFolder: 3 Latest year
+		lineageTag: 331ae4a4-5ee3-555d-ac3c-15f6d2dce4dc
+
+	/// On-time rate in the latest 12 months.
+	measure 'On-time rate (latest year)' = CALCULATE([On-time rate], 'Date'[Year window] = 0)
+		formatString: 0.0%
+		displayFolder: 3 Latest year
+		lineageTag: bbd71ec9-bf52-5eae-a54d-0656ded54c34
+
+	/// Latest 12 months minus the 12 months before, in percentage points.
+	measure 'Claim rate change (points)' =
+			VAR Latest = [Claim rate (latest year)]
+			VAR YearBefore = [Claim rate (year before)]
+			RETURN IF(NOT ISBLANK(Latest) && NOT ISBLANK(YearBefore), 100 * (Latest - YearBefore))
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3 Latest year
+		lineageTag: b28ba7c1-8912-58c3-9345-9a5af326105e
+
+	/// Claim rate change, only for airports with at least 60,000 departures in both years.
+	measure 'Change at large airports (points)' = IF([Flights (latest year)] >= 60000 && [Flights (year before)] >= 60000, [Claim rate change (points)])
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3 Latest year
+		lineageTag: f9afc116-cf53-54a1-89d0-d959b97117df
+
+	/// The 10 large airports where the claim rate rose the most.
+	measure 'Biggest rises (points)' =
+			VAR Change = [Change at large airports (points)]
+			VAR Position = RANKX(ALLSELECTED(Airport[Airport]), [Change at large airports (points)], , DESC)
+			RETURN IF(NOT ISBLANK(Change) && Position <= 10, Change)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3 Latest year
+		lineageTag: d507012d-8948-5660-aa4f-ba5759d7ea60
+
+	/// Policies, if every flight had one. Only counts months that were not used to set the prices.
+	measure 'Policies sold' = CALCULATE([Flights], KEEPFILTERS('Date'[After pricing] = "Yes"), KEEPFILTERS('Price tier'[tier_id] > 0))
+		formatString: #,0
+		displayFolder: 4 Pricing
+		lineageTag: 5095cbac-084c-5fb2-8e19-f06e3e11c0cf
+
+	/// Price of every policy added up.
+	measure 'Money collected' = CALCULATE(SUMX('Price tier', [Flights] * 'Price tier'[Price]), KEEPFILTERS('Date'[After pricing] = "Yes"))
+		formatString: \$#,0,,.0\M
+		displayFolder: 4 Pricing
+		lineageTag: b12715eb-d9a2-5d39-9122-346ba60eb6b1
+
+	/// Payout for every claim added up.
+	measure 'Money paid out' = CALCULATE(SUMX('Price tier', [Claims] * 'Price tier'[Payout]), KEEPFILTERS('Date'[After pricing] = "Yes"))
+		formatString: \$#,0,,.0\M
+		displayFolder: 4 Pricing
+		lineageTag: 63607563-b302-59a9-96e2-5656d1f68762
+
+	/// Collected minus paid out, before running costs.
+	measure 'Money kept' = [Money collected] - [Money paid out]
+		formatString: \$#,0,,.0\M;-\$#,0,,.0\M
+		displayFolder: 4 Pricing
+		lineageTag: 29aab33c-6702-5923-ae8d-51311f1096b6
+
+	/// What the insurer keeps of every $100 collected, before running costs.
+	measure 'Kept per $100 collected' = 100 * DIVIDE([Money kept], [Money collected])
+		formatString: \$0;-\$0
+		displayFolder: 4 Pricing
+		lineageTag: 63874395-f19f-54d6-8ca4-7a1a64a3f267
+
+	/// Average claims cost of one policy.
+	measure 'Paid out per policy' = DIVIDE([Money paid out], [Policies sold])
+		formatString: \$#,0.00
+		displayFolder: 4 Pricing
+		lineageTag: 036ff34f-12cc-5a3c-8d46-806062c26a89
+
+	/// Average amount kept on one policy, before running costs.
+	measure 'Kept per policy' = DIVIDE([Money kept], [Policies sold])
+		formatString: \$#,0.00;-\$#,0.00
+		displayFolder: 4 Pricing
+		lineageTag: 8c5a76b2-5ca8-52ed-a569-70ac917e2c44
+
+	/// Price for the chosen month, airline, airport and time of day. All flights in one such group share one tier.
+	measure 'Found price' =
+			VAR AllPicked = HASONEVALUE('Date'[Month]) && HASONEVALUE(Airline[Airline]) && HASONEVALUE(Airport[Airport]) && HASONEVALUE('Departure time'[Time of day])
+			VAR TierOfThisFlight = MAX(Flights[tier_id])
+			RETURN IF(AllPicked && [Flights] > 0, CALCULATE(MAX('Price tier'[Price]), REMOVEFILTERS('Price tier'), 'Price tier'[tier_id] = TierOfThisFlight))
+		formatString: \$#,0.00
+		displayFolder: 4 Pricing
+		lineageTag: a7907b83-6543-5a9b-ba94-cd295e621fde
+
+	/// Text shown in the price finder.
+	measure 'Price finder result' =
+			VAR AllPicked = HASONEVALUE('Date'[Month]) && HASONEVALUE(Airline[Airline]) && HASONEVALUE(Airport[Airport]) && HASONEVALUE('Departure time'[Time of day])
+			RETURN SWITCH(TRUE(), NOT AllPicked, "Pick one of each", ISBLANK([Found price]), "No such flights", FORMAT([Found price], "$0.00"))
+		displayFolder: 4 Pricing
+		lineageTag: 1b07bd63-17e6-55ab-bcfc-8a3352ff44b8
+
+	/// Explains the price found.
+	measure 'Price finder detail' =
+			VAR TierOfThisFlight = MAX(Flights[tier_id])
+			VAR TierName = CALCULATE(MAX('Price tier'[Tier]), REMOVEFILTERS('Price tier'), 'Price tier'[tier_id] = TierOfThisFlight)
+			VAR Expected = CALCULATE(MAX('Price tier'[Expected claim rate]), REMOVEFILTERS('Price tier'), 'Price tier'[tier_id] = TierOfThisFlight)
+			RETURN IF(ISBLANK([Found price]), "Choose a month, airline, airport and time",
+			    "Tier " & TierName & ": about " & FORMAT(100 * Expected, "0.0") & " claims expected per 100 flights")
+		displayFolder: 4 Pricing
+		lineageTag: 897a7623-32b1-5dda-adf9-576066afaf9d
+
+	/// Red when the month lost money.
+	measure 'Money color' = IF([Money kept] < 0, "#dc3c3d", "#257de0")
+		displayFolder: 4 Pricing
+		lineageTag: c85798e8-65db-546b-93b1-35b9dc638c87
+
+	/// Page headline.
+	measure 'Headline overview' =
+			VAR Kept = [Kept per $100 (latest year)]
+			VAR Target = FORMAT([Target per $100], "$0")
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(Kept), "No flights in this selection",
+			    Kept < 0, "Not at these prices: we would lose " & FORMAT(ABS(Kept), "$0") & " for every $100 collected",
+			    Kept < [Target per $100], "Yes, but less than planned: we would keep " & FORMAT(Kept, "$0") & " of every $100 collected, not " & Target,
+			    "Yes: we would keep " & FORMAT(Kept, "$0") & " of every $100 collected, and the target is " & Target)
+		displayFolder: 5 Headlines
+		lineageTag: 6ce714dd-551f-5569-b642-43af3eb95247
+
+	/// Page headline.
+	measure 'Headline where and when' =
+			VAR Flying = FILTER(VALUES(Airline[Airline]), [Flights] > 0)
+			VAR Worst = TOPN(1, Flying, [Claim rate], DESC)
+			VAR Best = TOPN(1, Flying, [Claim rate], ASC)
+			VAR WorstMonth = TOPN(1, VALUES('Date'[Month]), [Claim rate], DESC)
+			RETURN IF(COUNTROWS(Flying) = 0, "No flights in this selection", IF(COUNTROWS(Flying) > 1,
+			    MAXX(Worst, Airline[Airline]) & " has the highest claim rate (" & FORMAT(MAXX(Worst, [Claim rate]), "0.0%") & ") and " & MAXX(Best, Airline[Airline]) & " the lowest (" & FORMAT(MAXX(Best, [Claim rate]), "0.0%") & "). ", "")
+			    & "The riskiest month is " & MAXX(WorstMonth, 'Date'[Month]) & " (" & FORMAT(MAXX(WorstMonth, [Claim rate]), "0.0%") & ")")
+		displayFolder: 5 Headlines
+		lineageTag: be3a7f82-207e-520e-a40d-3e823e36494e
+
+	/// Page headline.
+	measure 'Headline why' = "Extreme weather causes " & FORMAT([Weather share of delay minutes], "0%") & " of delay minutes and " & FORMAT([Weather share of cancellations], "0%") & " of cancellations"
+		displayFolder: 5 Headlines
+		lineageTag: 6329be3d-0ce2-572e-a3b8-9f5242a405a2
+
+	/// Page headline.
+	measure 'Headline pricing' =
+			VAR Target = 100 * (1 - MAX('Price tier'[Target share paid out]))
+			RETURN "With these prices, the insurer keeps " & FORMAT([Kept per $100 collected], "$0") & " of every $100 collected. The target is " & FORMAT(Target, "$0")
+		displayFolder: 5 Headlines
+		lineageTag: 951ef9df-ca19-5e46-bbf1-f72f30e86e04
+
+	/// Page headline.
+	measure 'Headline monitoring' =
+			VAR Months = ADDCOLUMNS(SUMMARIZE('Date', 'Date'[Month (latest year)], 'Date'[Month order in latest year]),
+			    "@latest", [Claim rate (latest year)], "@before", [Claim rate (year before)], "@kept", [Money kept (latest year)])
+			VAR Worse = COUNTROWS(FILTER(Months, [@latest] > [@before]))
+			VAR Losing = FILTER(Months, [@kept] < 0)
+			RETURN IF(ISBLANK([Flights (latest year)]), "No flights in this selection", "More claims than the year before in " & (Worse + 0) & " of 12 months. " & IF(COUNTROWS(Losing) > 0,
+			    "Months that lost money: " & CONCATENATEX(Losing, 'Date'[Month (latest year)], ", ", 'Date'[Month order in latest year], ASC), "No month lost money"))
+		displayFolder: 5 Headlines
+		lineageTag: 6acc1f71-f52b-5a16-83c7-54ad0b55d01d
+
+	/// Cancelled share in the 12 months before the latest 12.
+	measure 'Cancelled (year before)' = CALCULATE([Cancelled], 'Date'[Year window] = 1)
+		formatString: 0.0%
+		displayFolder: 3 Latest year
+		lineageTag: bd906874-3b0f-5bf6-b224-831f22cb3888
+
+	/// Policies in the latest 12 months, if every flight had one.
+	measure 'Policies (latest year)' = CALCULATE([Policies sold], 'Date'[Year window] = 0)
+		formatString: #,0
+		displayFolder: 4 Pricing
+		lineageTag: 691a6e89-0c51-5b01-8128-eee780b94614
+
+	/// Money kept in the latest 12 months.
+	measure 'Money kept (latest year)' = CALCULATE([Money kept], 'Date'[Year window] = 0)
+		formatString: \$#,0,,.0\M;-\$#,0,,.0\M
+		displayFolder: 4 Pricing
+		lineageTag: 670fa872-5683-5a99-ae64-20bbfb9fc832
+
+	/// What the insurer keeps of every $100 collected in the latest 12 months.
+	measure 'Kept per $100 (latest year)' = CALCULATE([Kept per $100 collected], 'Date'[Year window] = 0)
+		formatString: \$0;-\$0
+		displayFolder: 4 Pricing
+		lineageTag: 98f26910-3771-5535-b3b2-78289f550038
+
+	/// What the prices were designed to keep of every $100 collected.
+	measure 'Target per $100' = 100 * (1 - MAXX(ALL('Price tier'), 'Price tier'[Target share paid out]))
+		formatString: \$0
+		displayFolder: 4 Pricing
+		lineageTag: 42ec4dae-48e4-501c-9d3b-7da519960521
+
+	/// Claim rate the prices were based on.
+	measure 'Claims priced for' = DIVIDE(CALCULATE(SUMX('Price tier', [Flights] * 'Price tier'[Expected claim rate]), KEEPFILTERS('Date'[After pricing] = "Yes")), [Policies sold])
+		formatString: 0.0%
+		displayFolder: 4 Pricing
+		lineageTag: 1c8a2c84-c943-5c08-833b-ff2b4ff840e2
+
+	/// Claim rate that really happened, in the months after the prices were set.
+	measure 'Actual claims' = DIVIDE(CALCULATE([Claims], KEEPFILTERS('Date'[After pricing] = "Yes"), KEEPFILTERS('Price tier'[tier_id] > 0)), [Policies sold])
+		formatString: 0.0%
+		displayFolder: 4 Pricing
+		lineageTag: ac4bca09-3a36-5892-bbaa-51035cf7899e
+
+	/// The 8 airports that keep the least of every $100 collected. Needs at least 5,000 flights in the latest 12 months.
+	measure 'Weakest busy airports' =
+			VAR Kept = IF([Policies (latest year)] >= 5000, [Kept per $100 (latest year)])
+			VAR Position = RANKX(ALLSELECTED(Airport[Airport]), IF([Policies (latest year)] >= 5000, [Kept per $100 (latest year)], 1000), , ASC)
+			RETURN IF(NOT ISBLANK(Kept) && Position <= 8, Kept)
+		formatString: \$0;-\$0
+		displayFolder: 4 Pricing
+		lineageTag: 238044c3-3c02-559a-a68e-822fd2bf7fcd
+
+	/// Claim rate change for the airports in the watch list.
+	measure 'Weakest busy airports: change' = IF(NOT ISBLANK([Weakest busy airports]), [Claim rate change (points)])
+		formatString: +0.0 "points";-0.0 "points"
+		displayFolder: 4 Pricing
+		lineageTag: 3b6d9806-3fd4-5314-83bb-4976a8c5397c
+
+	/// Orange when the claim rate is above the average of the flights shown.
+	measure 'Risk color' =
+			VAR OverallRate = CALCULATE([Claim rate], ALLSELECTED(), REMOVEFILTERS(Airport[Busiest rank]))
+			RETURN IF([Claim rate] > OverallRate, "#f47230", "#257de0")
+		displayFolder: 6 Colors
+		lineageTag: 2268d17f-66ef-5d62-b3c3-a0197b27d722
+
+	/// Red = losing money, orange = below target, blue = on target.
+	measure 'Target color' = SWITCH(TRUE(), [Kept per $100 (latest year)] < 0, "#dc3c3d", [Kept per $100 (latest year)] < [Target per $100], "#f47230", "#257de0")
+		displayFolder: 6 Colors
+		lineageTag: e935749f-5b0c-5a5a-adf8-b3f7c5cf9f6a
+
+	/// Darker warning colors for text.
+	measure 'Target text color' = SWITCH(TRUE(), [Kept per $100 (latest year)] < 0, "#c02626", [Kept per $100 (latest year)] < [Target per $100], "#b3470f", "#666666")
+		displayFolder: 6 Colors
+		lineageTag: cc4e5180-c5b0-5fbe-9522-c972d0cc6442
+
+	/// Orange text when the claim rate rose.
+	measure 'Claims text color' = IF([Claim rate change (points)] > 0, "#b3470f", "#666666")
+		displayFolder: 6 Colors
+		lineageTag: ebbb6c1f-06f4-5b5d-a938-97e3ac3b6de7
+
+	/// Orange text when cancellations rose.
+	measure 'Cancelled text color' = IF([Cancelled (latest year)] > [Cancelled (year before)], "#b3470f", "#666666")
+		displayFolder: 6 Colors
+		lineageTag: faea0163-4511-5db7-bb85-f74219472ced
+
+	/// Red text when a month lost money.
+	measure 'Months text color' = IF([Number of losing months] > 0, "#c02626", "#666666")
+		displayFolder: 6 Colors
+		lineageTag: aa82220a-79e5-576b-b74c-9d828889a815
+
+	/// Months in the latest 12 that paid out more than they collected.
+	measure 'Number of losing months' = COUNTROWS(FILTER(SUMMARIZE('Date', 'Date'[Month (latest year)], 'Date'[Month order in latest year]), [Money kept (latest year)] < 0)) + 0
+		formatString: #,0
+		displayFolder: 7 Key figures
+		lineageTag: 219c5ce0-0e77-5a8d-9344-931f721ea25f
+
+	/// Shown on the first page.
+	measure 'Months that lost money' = [Number of losing months] & " of 12"
+		displayFolder: 7 Key figures
+		lineageTag: 30722cfb-bfd1-59a7-869b-28d496e10f2b
+
+	/// Names of the months that lost money.
+	measure 'Names of losing months' =
+			VAR Losing = FILTER(SUMMARIZE('Date', 'Date'[Month (latest year)], 'Date'[Month order in latest year]), [Money kept (latest year)] < 0)
+			RETURN IF(COUNTROWS(Losing) > 0, CONCATENATEX(Losing, 'Date'[Month (latest year)], ", ", 'Date'[Month order in latest year], ASC), "None")
+		displayFolder: 7 Key figures
+		lineageTag: 1bd66573-7e88-59cd-aa39-d616d70c5170
+
+	/// Money kept, in millions or thousands.
+	measure 'Money kept (text)' =
+			VAR Kept = [Money kept (latest year)]
+			VAR Size = ABS(Kept)
+			RETURN IF(NOT ISBLANK(Kept), IF(Kept < 0, "-", "") & IF(Size >= 1000000, "$" & FORMAT(Size / 1000000, "0.0") & "M", "$" & FORMAT(Size / 1000, "#,0") & "K"))
+		displayFolder: 7 Key figures
+		lineageTag: d1360d31-d32a-5e2b-842f-b293d533892a
+
+	/// Line under a key figure.
+	measure 'Note: money kept' =
+			VAR Collected = CALCULATE([Money collected], 'Date'[Year window] = 0)
+			RETURN IF(ISBLANK(Collected), "No flights", "of " & IF(Collected >= 1000000, "$" & FORMAT(Collected / 1000000, "0.0") & "M", "$" & FORMAT(Collected / 1000, "#,0") & "K") & " collected")
+		displayFolder: 7 Key figures
+		lineageTag: 33edbadb-4d3b-59ea-a162-2324f5f20239
+
+	/// Line under a key figure.
+	measure 'Note: kept per $100' = IF(ISBLANK([Kept per $100 (latest year)]), "No flights", IF([Kept per $100 (latest year)] < [Target per $100], "Below the ", "Above the ") & FORMAT([Target per $100], "$0") & " target")
+		displayFolder: 7 Key figures
+		lineageTag: ef839522-8f09-51b9-8f11-e6aba61ed258
+
+	/// Line under a key figure.
+	measure 'Note: claim rate' =
+			IF(ISBLANK([Claim rate (year before)]), "No flights the year before",
+			    IF([Claim rate change (points)] > 0, "Up from ", "Down from ") & FORMAT([Claim rate (year before)], "0.0%") & " the year before")
+		displayFolder: 7 Key figures
+		lineageTag: 27e9dc23-3fbf-5618-acdc-424da704e853
+
+	/// Line under a key figure.
+	measure 'Note: cancelled' =
+			IF(ISBLANK([Flights (year before)]), "No flights the year before",
+			    IF([Cancelled (latest year)] > [Cancelled (year before)], "Up from ", "Down from ") & FORMAT([Cancelled (year before)] + 0, "0.0%") & " the year before")
+		displayFolder: 7 Key figures
+		lineageTag: 874bfc98-7ce0-593a-aceb-ac3f435d9ab8
+
+	/// Were there more claims than the prices assumed?
+	measure 'Attention: claims' =
+			VAR Actual = CALCULATE([Actual claims], 'Date'[Year window] = 0)
+			VAR Planned = CALCULATE([Claims priced for], 'Date'[Year window] = 0)
+			RETURN IF(ISBLANK(Actual), "No flights in this selection",
+			    FORMAT(100 * Actual, "0.0") & " claims per 100 flights. The prices assumed " & FORMAT(100 * Planned, "0.0") & ".")
+		displayFolder: 8 Attention
+		lineageTag: ebd380ce-568c-517f-9c1e-cf37770e908f
+
+	/// The price tier that keeps the least.
+	measure 'Attention: tier' =
+			VAR Tiers = FILTER(ADDCOLUMNS(VALUES('Price tier'[Tier]), "@kept", [Kept per $100 (latest year)], "@n", [Policies (latest year)]), [@n] > 0)
+			VAR Worst = TOPN(1, Tiers, [@kept], ASC)
+			VAR Kept = MAXX(Worst, [@kept])
+			RETURN IF(COUNTROWS(Tiers) = 0, "No flights in this selection",
+			    MAXX(Worst, 'Price tier'[Tier]) & IF(Kept < 0, " loses ", " keeps ") & FORMAT(ABS(Kept), "$0") & " of every $100 collected, and it is "
+			    & FORMAT(DIVIDE(MAXX(Worst, [@n]), SUMX(Tiers, [@n])), "0%") & " of policies.")
+		displayFolder: 8 Attention
+		lineageTag: dc200c16-08a8-5c02-ae3f-7653fb1ec946
+
+	/// The airline that keeps the least.
+	measure 'Attention: airline' =
+			VAR Airlines = FILTER(ADDCOLUMNS(VALUES(Airline[Airline]), "@kept", [Kept per $100 (latest year)], "@n", [Policies (latest year)]), [@n] > 0)
+			VAR Worst = TOPN(1, Airlines, [@kept], ASC)
+			VAR Best = TOPN(1, Airlines, [@kept], DESC)
+			VAR Kept = MAXX(Worst, [@kept])
+			RETURN IF(COUNTROWS(Airlines) = 0, "No flights in this selection",
+			    MAXX(Worst, Airline[Airline]) & IF(Kept < 0, " loses ", " keeps ") & FORMAT(ABS(Kept), "$0") & " of every $100 collected."
+			    & IF(COUNTROWS(Airlines) > 1, " The best is " & MAXX(Best, Airline[Airline]) & ": " & FORMAT(MAXX(Best, [@kept]), "$0;-$0") & "."))
+		displayFolder: 8 Attention
+		lineageTag: 6b674993-19d3-5c97-9168-97e6e0f709d8
+
+	/// The busy airport that keeps the least.
+	measure 'Attention: airport' =
+			VAR Airports = FILTER(ADDCOLUMNS(CALCULATETABLE(VALUES(Airport[Airport]), KEEPFILTERS(Airport[Busiest rank] <= 30)),
+			    "@kept", [Kept per $100 (latest year)], "@change", [Claim rate change (points)], "@n", [Policies (latest year)]), [@n] >= 5000)
+			VAR Worst = TOPN(1, Airports, [@kept], ASC)
+			VAR Kept = MAXX(Worst, [@kept])
+			RETURN IF(COUNTROWS(Airports) = 0, "None of the 30 busiest airports is in this selection.",
+			    MAXX(Worst, Airport[Airport]) & IF(Kept < 0, " loses ", " keeps ") & FORMAT(ABS(Kept), "$0") & " of every $100 collected."
+			    & IF(NOT ISBLANK(MAXX(Worst, [@change])), " Its claim rate went " & IF(MAXX(Worst, [@change]) < 0, "down ", "up ") & FORMAT(ABS(MAXX(Worst, [@change])), "0.0") & " points in a year."))
+		displayFolder: 8 Attention
+		lineageTag: 4363aaba-84e9-503f-8482-2b498635b4c5
+
+	/// Line under the price chart.
+	measure 'Note: price per policy' =
+			VAR Tiers = FILTER(ADDCOLUMNS(VALUES('Price tier'[Tier]), "@kept", [Kept per $100 collected], "@n", [Policies sold]), [@n] > 0)
+			VAR Worst = TOPN(1, Tiers, [@kept], ASC)
+			RETURN "The whole bar is the price. Tier " & MAXX(Worst, 'Price tier'[Tier]) & " keeps the least: " & FORMAT(MAXX(Worst, [@kept]), "$0;-$0") & " of every $100 collected"
+		displayFolder: 5 Headlines
+		lineageTag: 3f3adade-4e0c-56a3-a9f5-3fe73a152c26
+
+	/// Title of the airport details page.
+	measure 'Selected airport' = IF(HASONEVALUE(Airport[Airport]), "How risky is " & VALUES(Airport[Airport]) & "?", "All airports together")
+		displayFolder: 5 Headlines
+		lineageTag: 89ab9b63-fba4-50f2-8a8f-d1984e8df2d9
+
+	/// Page headline.
+	measure 'Headline airport' =
+			VAR Kept = [Kept per $100 (latest year)]
+			RETURN IF(ISBLANK(Kept), "No flights in the latest 12 months",
+			    IF(Kept < 0, "Losing money: every $100 collected costs " & FORMAT(100 - Kept, "$0") & " in claims",
+			        "We would keep " & FORMAT(Kept, "$0") & " of every $100 collected. The target is " & FORMAT([Target per $100], "$0")))
+		displayFolder: 5 Headlines
+		lineageTag: 13cd240b-bbe5-54ea-89a0-edfbf4fc5c72
+
+	/// Money kept, shown in thousands or millions as needed.
+	measure 'Money kept in the month' = [Money kept]
+		displayFolder: 4 Pricing
+		lineageTag: 5b727a96-af36-505b-b4be-317f88571509
+
+		formatStringDefinition = IF(MAXX(ALLSELECTED('Date'[Month (latest year)], 'Date'[Month order in latest year]), ABS([Money kept])) >= 1000000, "\$#,0,,.0\M;-\$#,0,,.0\M", "\$#,0,.0\K;-\$#,0,.0\K")
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		lineageTag: 3b8eb087-b640-5baf-8232-299326abf915
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 62aa7a61-88bb-5675-bfd9-5e536b4ee0d3
+		summarizeBy: none
+		sourceColumn: airline_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column airport_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f6acf6c-b088-5f77-ac04-c71d45486914
+		summarizeBy: none
+		sourceColumn: airport_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column dep_hour
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4d955417-42e2-58e3-ad4c-b0d1cabf615e
+		summarizeBy: none
+		sourceColumn: dep_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column tier_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c042b447-c62e-5918-884c-4bf45e321a00
+		summarizeBy: none
+		sourceColumn: tier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column flight_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: be6d16f0-7e11-5a39-9c00-b98015c40565
+		summarizeBy: sum
+		sourceColumn: flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column completed_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ed7f2e59-cc16-583a-8967-690cc1f4501e
+		summarizeBy: sum
+		sourceColumn: completed_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column on_time_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 90482e84-6f9d-54e1-82dc-884aa0407b90
+		summarizeBy: sum
+		sourceColumn: on_time_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancelled_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dab95360-6267-5701-b122-c52ceec14a43
+		summarizeBy: sum
+		sourceColumn: cancelled_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancelled_weather
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c26c0773-fda0-55f2-bbc7-0677be3a229b
+		summarizeBy: sum
+		sourceColumn: cancelled_weather
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancelled_airline
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7835226a-8f4a-55b5-9b8f-89c860328d02
+		summarizeBy: sum
+		sourceColumn: cancelled_airline
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancelled_air_traffic
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d3979d52-56c6-5b62-b340-3ca13c80e160
+		summarizeBy: sum
+		sourceColumn: cancelled_air_traffic
+
+		annotation SummarizationSetBy = Automatic
+
+	column diverted_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3c922d67-291a-5eac-a862-45a10ca55eb3
+		summarizeBy: sum
+		sourceColumn: diverted_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column very_late_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 84a5a676-08ae-5015-8022-24cb92dae959
+		summarizeBy: sum
+		sourceColumn: very_late_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column claim_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d3e8d08-d895-5426-9685-883280f59398
+		summarizeBy: sum
+		sourceColumn: claims
+
+		annotation SummarizationSetBy = Automatic
+
+	column late_plane_min
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 07c3c889-a10b-53bf-b8c2-54ac1a8f2c0c
+		summarizeBy: sum
+		sourceColumn: late_plane_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_min
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dfba21ae-8978-5b40-a5fb-8db089702311
+		summarizeBy: sum
+		sourceColumn: airline_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column air_traffic_min
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3ecc5199-92ef-5dd5-908c-a3087ee4a7e3
+		summarizeBy: sum
+		sourceColumn: air_traffic_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather_min
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 89669244-2056-5469-8f27-6034b677df5f
+		summarizeBy: sum
+		sourceColumn: weather_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column security_min
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9a90d160-0307-587f-904a-0237692b37c5
+		summarizeBy: sum
+		sourceColumn: security_min
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Flights = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="mart", Item="pbi_flights"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

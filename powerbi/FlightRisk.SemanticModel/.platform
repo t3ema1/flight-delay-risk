@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "FlightRisk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c8576054-4703-47c0-9beb-7325ec877b42"
+  }
+}

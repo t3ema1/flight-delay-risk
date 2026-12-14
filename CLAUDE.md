@@ -68,6 +68,18 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 - Chart style in `src/analysis/charts.py` (validated palette, fixed series order). Chart titles state the finding, and
   must be computed from the data or checked against it.
 
+## Power BI (Phase 5)
+- Open `powerbi/FlightRisk.pbip`. Five pages: Overview, Where and when, Why, Pricing, Monitoring, plus Airport details
+  (opened with Drill through). The PBIP files are the source: the user may edit in Desktop, so read the files before changing them, and close Desktop first.
+- Power BI reads only the `mart.pbi_*` views. `mart.flight_summary` is refreshed by every monthly load; after
+  `core.usp_refresh_claim_flag`, also run `EXEC mart.usp_refresh_flight_summary` (all months).
+- `python -m src.analysis.price_tiers` saves the 4-factor price tiers used by the dashboard. Totals differ slightly from
+  the Phase 4 report, which used 7 factors ($42.7M vs $42.8M collected).
+- Measures are in table `Flights`. `Before` and `Average` are reserved in DAX: don't use them as variable names.
+- Page titles are questions. Headlines and notes are formulas, so they must stay true under any filter. Colors: orange =
+  above average risk or below target, red = losing money, blue = fine.
+- Report-level filter: `Still flying = Yes` (8 airlines).
+
 ## Conventions
 - SQL: schemas `stg`, `core`, `mart`; snake_case; every script can be re-run safely (idempotent).
 - Python: type hints, logging (no print in pipeline code), config read from `.env` via python-dotenv.

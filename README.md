@@ -20,4 +20,8 @@ copy .env.example .env
 Install SQL Server 2025 Express and ODBC Driver 18 (steps in `docs/setup_sql_server.md`), then create the database:
 ```powershell
 .venv\Scripts\python scripts\check_db_connection.py
+.venv\Scripts\python scripts\setup_database.py
+.venv\Scripts\python scripts\backfill_load.py 2023-01 2026-09
+.venv\Scripts\python -m src.analysis.price_tiers
 ```
+Then open `powerbi/FlightRisk.pbip` in Power BI Desktop and click **Refresh**.

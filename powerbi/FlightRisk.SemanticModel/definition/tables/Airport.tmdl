@@ -1,0 +1,106 @@
+/// Departure airports.
+table Airport
+	lineageTag: ac8211a2-71bf-5482-8020-51c402d3b65a
+
+	column airport_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 69cb6071-9c35-51fd-935b-9a24929ecd35
+		summarizeBy: none
+		sourceColumn: airport_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Airport
+		dataType: string
+		lineageTag: 7d2346dd-b411-50b4-81a6-dc86046cd1fe
+		summarizeBy: none
+		sourceColumn: airport_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Airport code'
+		dataType: string
+		lineageTag: 33f68207-9fe1-5f03-a620-9469bc07233d
+		summarizeBy: none
+		sourceColumn: airport_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Airport full name'
+		dataType: string
+		lineageTag: d5e79c0f-a9e3-566d-b470-cb0ebc948ef1
+		summarizeBy: none
+		sourceColumn: airport_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 5c633286-4d10-5376-aa04-ea550746c7b5
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 5cf19838-02b6-53ef-af7e-d162b6f23160
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: ee1b5d32-63ee-5570-8225-3c7d89d32036
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		isHidden
+		lineageTag: adf20eb3-993d-5ba8-93ee-502e60f65242
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitude
+		dataType: double
+		isHidden
+		lineageTag: 1b3fc91a-9cc9-5095-b14d-1af28276dd3a
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 1 = most departures in the latest 12 months.
+	column 'Busiest rank'
+		dataType: int64
+		formatString: 0
+		lineageTag: 485c8fa7-1542-5b96-b787-f0012f7170f6
+		summarizeBy: none
+		sourceColumn: busiest_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Airport = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="mart", Item="pbi_airport"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+
