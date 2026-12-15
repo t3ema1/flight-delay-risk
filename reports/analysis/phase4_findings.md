@@ -89,8 +89,8 @@ tier. But the insurer would have kept **$29 of every $100, not the $40 it planne
 expected.
 
 ### Which flights get which price?
-I put every flight into one of four tiers based on its predicted risk, then calculated each price from past claims:
-**expected claim rate × $100 ÷ 0.60**, rounded up to .99.
+I sorted flights from safest to riskiest and split them into four groups (tiers). Each price covers the claims expected
+for its group, with 40% left over for running costs and profit: **expected claim rate × $100 ÷ 0.60**, rounded up to .99.
 
 | Tier | Share of flights | Expected claims per 100 flights | Price | Example: American Airlines from Dallas (DFW) |
 |---|---|---|---|---|
@@ -108,29 +108,31 @@ more of September to November flights get the cheapest price.
 I set the prices using Oct 2023 – Sep 2025, then **tested them on the following year** (Oct 2025 – Sep 2026), as if the
 product had launched in October 2025 and every flight had one policy.
 
-![Where the price of one policy goes](../figures/q4_money_per_policy.png)
-
 | | Collected | Paid out in claims | Kept |
 |---|---|---|---|
 | Planned, per $100 collected | $100 | $60 | $40 |
 | **Actual, per $100 collected** | **$100** | **$71** | **$29** |
 | Actual, total | $42.8M | $30.4M | $12.4M |
 
-- **Every tier made money after claims**, but tier A only just did: it kept 33 cents per policy. Without rounding its
-  price up from $2.56 to $2.99, it would have lost money.
-- **Rounding prices up to .99 helped:** at the exact prices, the insurer would have kept about $21 of every $100, not $29.
-- **Three of the 12 months lost money:** November, December and March. The worst was November 2025, when the government
-  ordered flight cuts (section 5).
-- "Kept" is **before running costs** such as staff and marketing, which the data doesn't include.
+**Yes, but less than planned.** Every tier collected more than it paid out. "Kept" is **before running costs** such as
+staff and marketing, which the data doesn't include, so it is not profit.
 
-**Why less than planned?** Every tier had more claims than expected. The sorting still worked: A had the fewest claims and D
-the most. The *order* of the prices was right, but the *level* was too low.
+### Why less than planned?
+Every tier had more claims than the prices expected. The sorting still worked: A had the fewest claims and D the most.
+The *order* of the prices was right, but the *level* was too low, because the test year was 28% riskier than the year
+before (section 5).
 
 ![Expected vs actual claims](../figures/q4_tier_backtest.png)
 
-> **Why not one price for everyone?** It would be $4.99. But each tier D policy cost **$9.78** in claims, so the insurer would
-> have paid out almost $2 for every $1 collected on the riskiest flights. Safe travellers would be overcharged to cover that,
-> and might not buy. Tiers don't raise more money by themselves; they make each group pay for its own risk.
+### Weak spots
+- **The cheapest tier (A) barely made money:** it kept 33 cents per $2.99 policy. Every claim costs $100 however cheap
+  the policy is, so one extra claim per 100 flights wipes out most of what a cheap tier keeps.
+- **Three of the 12 months lost money:** November, December and March. The worst was November 2025, when the government
+  ordered flight cuts (section 5). November is normally the safest month, so almost all its flights had the cheapest price.
+
+> **Why not one price for everyone?** It would be $4.99. But on the riskiest flights the insurer would have paid out
+> almost $2 for every $1 collected. Safe travellers would pay too much to cover that, and might not buy.
+> Tiers make each group pay for its own risk.
 
 ## 5. What is changing?
 The claim rate rose **28%** in the latest year. **Cancellations** caused about three-quarters of the increase.
@@ -176,6 +178,9 @@ The increase hit almost everywhere (29 of 34 large airports), but most in **New 
 ## For analysts
 - Detailed tables: [Q1 & Q2](q1_q2_results.md) · [Q3 & Q4](q3_q4_results.md) · [Q5](q5_results.md)
   (including the like-for-like airport chart, the partner-airline chart, model coefficients and accuracy).
+- Pricing detail: [money per policy, by tier](../figures/q4_money_per_policy.png) and
+  [one flat price vs tier prices](../figures/q4_loss_ratio.png). Rounding prices up to .99 matters: at exact prices the
+  insurer would have kept about $21 of every $100, not $29, and tier A would have lost money.
 - Method: binomial GLM (logistic regression) on 308k aggregated flight groups. "Like-for-like" = partial dependence
   from that model. Pricing back-test on a held-out year (AUC 0.63).
 - Code: `src/analysis/` (`q1_q2_reliability_causes.py`, `q3_q4_risk_pricing.py`, `q3_plain.py`, `q5_monitoring.py`).
