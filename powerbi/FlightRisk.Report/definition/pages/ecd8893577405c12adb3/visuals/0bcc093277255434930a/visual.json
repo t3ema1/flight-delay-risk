@@ -450,7 +450,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'The 8 weakest of the 30 busiest. Right-click for Drill through'"
+                  "Value": "'The 8 weakest of the 30 busiest'"
                 }
               }
             },

@@ -486,7 +486,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'The 20 busiest. For details: right-click a bar, Drill through'"
+                  "Value": "'The 20 busiest. Click a bar to compare it with all'"
                 }
               }
             },

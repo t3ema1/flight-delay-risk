@@ -69,8 +69,9 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
   must be computed from the data or checked against it.
 
 ## Power BI (Phase 5)
-- Open `powerbi/FlightRisk.pbip`. Five pages: Overview, Where and when, Why, Pricing, Monitoring, plus Airport details
-  (opened with Drill through). The PBIP files are the source: the user may edit in Desktop, so read the files before changing them, and close Desktop first.
+- Open `powerbi/FlightRisk.pbip`. Five pages: Overview, Where and when, Why, Pricing, Monitoring. The PBIP files are the
+  source: the user may edit in Desktop, so read the files before changing them, and close Desktop first.
+- For one airport, use the Departure airport filter (synced on every page except Pricing). The user removed a separate airport page on purpose.
 - Power BI reads only the `mart.pbi_*` views. `mart.flight_summary` is refreshed by every monthly load; after
   `core.usp_refresh_claim_flag`, also run `EXEC mart.usp_refresh_flight_summary` (all months).
 - `python -m src.analysis.price_tiers` saves the 4-factor price tiers used by the dashboard. Totals differ slightly from

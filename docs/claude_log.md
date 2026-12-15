@@ -108,11 +108,15 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
   - Added a "What needs attention" panel, warning colors, a chart of claims against what the prices assumed, the money
     kept per airline, and an airport watch list. This brought out risks the first version hid: the cheapest tier keeps
     only $9 of every $100, and LaGuardia and JFK lost money over the whole year.
-  - Added a page with one airport's details (Drill through), hours inside time of day (Drill down) and a Clear filters button.
+  - Added a page with one airport's details (Drill through, removed later, see below), hours inside time of day (Drill down)
+    and a Clear filters button.
   - Fixed text that became wrong when filtered. For example, the page said weather is the main reason for cancellations,
     which is not true for Delta, Alaska or JetBlue.
   - The new figures were checked against the raw flights again, and unusual selections (tiny airports, an airline that
     doesn't serve the airport) were tested.
+- **User decision (2026-12-15):** removed the Airport details page, because it repeated charts from other pages and was hard
+  to explain. Choosing an airport in the filter tells the same story on the other pages. Testing that showed a cut-off
+  list when more than 6 months lost money; it now names only the worst month. The dashboard has 5 pages and 65 formulas.
 - **User decision:** Power BI connects to the local SQL Server without encryption, because both are on the same PC.
 - **Correct?:**
 - **What I had to fix:**

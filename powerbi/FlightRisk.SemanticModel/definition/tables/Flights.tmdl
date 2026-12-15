@@ -130,12 +130,6 @@ table Flights
 		displayFolder: 3 Latest year
 		lineageTag: 331ae4a4-5ee3-555d-ac3c-15f6d2dce4dc
 
-	/// On-time rate in the latest 12 months.
-	measure 'On-time rate (latest year)' = CALCULATE([On-time rate], 'Date'[Year window] = 0)
-		formatString: 0.0%
-		displayFolder: 3 Latest year
-		lineageTag: bbd71ec9-bf52-5eae-a54d-0656ded54c34
-
 	/// Latest 12 months minus the 12 months before, in percentage points.
 	measure 'Claim rate change (points)' =
 			VAR Latest = [Claim rate (latest year)]
@@ -275,8 +269,9 @@ table Flights
 			    "@latest", [Claim rate (latest year)], "@before", [Claim rate (year before)], "@kept", [Money kept (latest year)])
 			VAR Worse = COUNTROWS(FILTER(Months, [@latest] > [@before]))
 			VAR Losing = FILTER(Months, [@kept] < 0)
-			RETURN IF(ISBLANK([Flights (latest year)]), "No flights in this selection", "More claims than the year before in " & (Worse + 0) & " of 12 months. " & IF(COUNTROWS(Losing) > 0,
-			    "Months that lost money: " & CONCATENATEX(Losing, 'Date'[Month (latest year)], ", ", 'Date'[Month order in latest year], ASC), "No month lost money"))
+			RETURN IF(ISBLANK([Flights (latest year)]), "No flights in this selection", "More claims than the year before in " & (Worse + 0) & " of 12 months. " & SWITCH(TRUE(),
+			    COUNTROWS(Losing) > 6, COUNTROWS(Losing) & " months lost money, most of all " & MAXX(TOPN(1, Losing, [@kept], ASC), 'Date'[Month (latest year)]),
+			    COUNTROWS(Losing) > 0, "Months that lost money: " & CONCATENATEX(Losing, 'Date'[Month (latest year)], ", ", 'Date'[Month order in latest year], ASC), "No month lost money"))
 		displayFolder: 5 Headlines
 		lineageTag: 6acc1f71-f52b-5a16-83c7-54ad0b55d01d
 
@@ -383,7 +378,9 @@ table Flights
 	/// Names of the months that lost money.
 	measure 'Names of losing months' =
 			VAR Losing = FILTER(SUMMARIZE('Date', 'Date'[Month (latest year)], 'Date'[Month order in latest year]), [Money kept (latest year)] < 0)
-			RETURN IF(COUNTROWS(Losing) > 0, CONCATENATEX(Losing, 'Date'[Month (latest year)], ", ", 'Date'[Month order in latest year], ASC), "None")
+			VAR WorstMonth = TOPN(1, Losing, [Money kept (latest year)], ASC)
+			RETURN SWITCH(TRUE(), COUNTROWS(Losing) > 6, "Worst: " & MAXX(WorstMonth, 'Date'[Month (latest year)]),
+			    COUNTROWS(Losing) > 0, CONCATENATEX(Losing, 'Date'[Month (latest year)], ", ", 'Date'[Month order in latest year], ASC), "None")
 		displayFolder: 7 Key figures
 		lineageTag: 1bd66573-7e88-59cd-aa39-d616d70c5170
 
@@ -472,20 +469,6 @@ table Flights
 			RETURN "The whole bar is the price. Tier " & MAXX(Worst, 'Price tier'[Tier]) & " keeps the least: " & FORMAT(MAXX(Worst, [@kept]), "$0;-$0") & " of every $100 collected"
 		displayFolder: 5 Headlines
 		lineageTag: 3f3adade-4e0c-56a3-a9f5-3fe73a152c26
-
-	/// Title of the airport details page.
-	measure 'Selected airport' = IF(HASONEVALUE(Airport[Airport]), "How risky is " & VALUES(Airport[Airport]) & "?", "All airports together")
-		displayFolder: 5 Headlines
-		lineageTag: 89ab9b63-fba4-50f2-8a8f-d1984e8df2d9
-
-	/// Page headline.
-	measure 'Headline airport' =
-			VAR Kept = [Kept per $100 (latest year)]
-			RETURN IF(ISBLANK(Kept), "No flights in the latest 12 months",
-			    IF(Kept < 0, "Losing money: every $100 collected costs " & FORMAT(100 - Kept, "$0") & " in claims",
-			        "We would keep " & FORMAT(Kept, "$0") & " of every $100 collected. The target is " & FORMAT([Target per $100], "$0")))
-		displayFolder: 5 Headlines
-		lineageTag: 13cd240b-bbe5-54ea-89a0-edfbf4fc5c72
 
 	/// Money kept, shown in thousands or millions as needed.
 	measure 'Money kept in the month' = [Money kept]
