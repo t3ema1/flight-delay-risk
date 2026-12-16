@@ -235,7 +235,9 @@ Relative risk (odds ratio vs baseline: Southwest, own aircraft, Wednesday, Octob
 
 ### Model quality
 
-- AUC (ability to rank risky flights above safe ones; 0.5 = random, 1 = perfect): training 0.681, **test 0.628**.
+All prices use the **pricing model**: month, departure time, airline and departure airport. Day of week, distance and partner airline were tested above and left out.
+
+- AUC (ability to rank risky flights above safe ones; 0.5 = random, 1 = perfect): training 0.681, **test 0.623**. With all seven factors it would be 0.628.
 - Test year: predicted claim rate 3.00% vs actual **3.95%** (actual/predicted = 1.32). The model ranks well, but the overall level of risk rose after the training window, see Q4.
 
 ## Q4. Pricing tiers and back-test
@@ -244,14 +246,14 @@ Assumptions: payout $100 per claim, target loss ratio 60% (60 cents of every pre
 
 | Tier     |   Share of flights % |   Claim % (train) | Premium   |   Claim % (test year) |   Loss ratio % (test year) |
 |:---------|---------------------:|------------------:|:----------|----------------------:|---------------------------:|
-| A (low)  |                50    |              1.54 | $2.99     |                  2.66 |                      88.89 |
-| B        |                30.01 |              3.13 | $5.99     |                  3.92 |                      65.42 |
-| C        |                14.99 |              5.64 | $9.99     |                  6.32 |                      63.22 |
-| D (high) |                 5    |              8.65 | $14.99    |                  9.78 |                      65.23 |
+| A (low)  |                50    |              1.53 | $2.99     |                  2.71 |                      90.65 |
+| B        |                30.01 |              3.15 | $5.99     |                  3.94 |                      65.79 |
+| C        |                15.03 |              5.7  | $9.99     |                  6.15 |                      61.58 |
+| D (high) |                 4.97 |              8.45 | $14.99    |                  9.72 |                      64.87 |
 
-- **Tiered pricing, test year:** loss ratio **71.1%** (target 60%).
+- **Tiered pricing, test year:** loss ratio **71.2%** (target 60%).
 - **One flat price** ($4.99 for every flight), test year: loss ratio **79.2%**.
-- **The gap between these two totals comes from rounding prices up to .99, not from the tiers.** With exact (unrounded) prices: tiers 79.1%, flat 79.3%. The benefit of tiers is that each risk group pays for its own claims (table below).
+- **The gap between these two totals comes from rounding prices up to .99, not from the tiers.** With exact (unrounded) prices: tiers 79.2%, flat 79.3%. The benefit of tiers is that each risk group pays for its own claims (table below).
 - Claim rate by 12-month window: Oct23-Sep24 2.88%, Oct24-Sep25 3.09%, Oct25-Sep26 3.95%. The last year was 28% riskier than the year before.
 
 ### Which flights get which price?
@@ -269,51 +271,60 @@ Same airline and airport, four different prices:
 
 |   Month |   A (low) |    B |    C |   D (high) |
 |--------:|----------:|-----:|-----:|-----------:|
-|       1 |       7.5 | 30.1 | 40.7 |       21.8 |
-|       2 |      55.1 | 39.1 |  5.8 |        0   |
-|       3 |      50.3 | 41.5 |  8.2 |        0   |
-|       4 |      63.5 | 33.6 |  2.8 |        0   |
-|       5 |      26.4 | 46.8 | 24.6 |        2.1 |
-|       6 |      20.9 | 44.2 | 29.6 |        5.3 |
-|       7 |       5.2 | 27.4 | 39.9 |       27.5 |
-|       8 |      27.3 | 47.4 | 23.5 |        1.8 |
-|       9 |      88.3 | 11.7 |  0   |        0   |
-|      10 |      91.8 |  8.2 |  0   |        0   |
-|      11 |      99.1 |  0.9 |  0   |        0   |
-|      12 |      72.4 | 26.7 |  0.9 |        0   |
+|       1 |       7.1 | 31.1 | 39.3 |       22.6 |
+|       2 |      55.5 | 39.5 |  5   |        0   |
+|       3 |      50.8 | 40.6 |  8.6 |        0   |
+|       4 |      63.3 | 34.6 |  2.1 |        0   |
+|       5 |      25.6 | 48.1 | 24.5 |        1.9 |
+|       6 |      21.2 | 42.7 | 31.2 |        4.9 |
+|       7 |       5.1 | 26.1 | 41.2 |       27.6 |
+|       8 |      26.9 | 48.3 | 23.4 |        1.4 |
+|       9 |      87.9 | 12.1 |  0   |        0   |
+|      10 |      91.5 |  8.5 |  0   |        0   |
+|      11 |      99.3 |  0.7 |  0   |        0   |
+|      12 |      73.5 | 25.7 |  0.9 |        0   |
 
 ### Would we have made money?
 
-If every flight in the test year had one policy: collected **$42.8M**, paid out **$30.4M**, kept **$12.4M** (29% of the money collected; planned 40%), before running costs.
+If every flight in the test year had one policy: collected **$42.7M**, paid out **$30.4M**, kept **$12.3M** (29% of the money collected; planned 40%), before running costs.
 
 ![Money per policy](../figures/q4_money_per_policy.png)
 
 | Tier        |   Price |   Policies |   Collected $M |   Paid out $M |   Kept $M |   Paid out per policy |   Kept per policy |   Kept % |
 |:------------|--------:|-----------:|---------------:|--------------:|----------:|----------------------:|------------------:|---------:|
-| A (low)     |    2.99 |  3,819,732 |          11.42 |         10.15 |      1.27 |                  2.66 |              0.33 |    11.11 |
-| B           |    5.99 |  2,328,736 |          13.95 |          9.13 |      4.82 |                  3.92 |              2.07 |    34.58 |
-| C           |    9.99 |  1,159,180 |          11.58 |          7.32 |      4.26 |                  6.32 |              3.67 |    36.78 |
-| D (high)    |   14.99 |    389,090 |           5.83 |          3.8  |      2.03 |                  9.78 |              5.21 |    34.77 |
-| All flights |    5.56 |  7,696,738 |          42.78 |         30.4  |     12.38 |                  3.95 |              1.61 |    28.94 |
+| A (low)     |    2.99 |  3,814,682 |          11.41 |         10.34 |      1.07 |                  2.71 |              0.28 |     9.35 |
+| B           |    5.99 |  2,342,587 |          14.03 |          9.23 |      4.8  |                  3.94 |              2.05 |    34.21 |
+| C           |    9.99 |  1,158,683 |          11.58 |          7.13 |      4.45 |                  6.15 |              3.84 |    38.42 |
+| D (high)    |   14.99 |    380,786 |           5.71 |          3.7  |      2.01 |                  9.72 |              5.27 |    35.13 |
+| All flights |    5.55 |  7,696,738 |          42.72 |         30.4  |     12.32 |                  3.95 |              1.6  |    28.83 |
 
 By month ($M). Months that lost money: **November, December, March**.
 
 | Month   |   Collected |   Paid out |   Kept |
 |:--------|------------:|-----------:|-------:|
-| Oct     |        2.09 |       1.18 |   0.92 |
-| Nov     |        1.85 |       2.65 |  -0.8  |
-| Dec     |        2.41 |       2.53 |  -0.11 |
-| Jan     |        5.57 |       3.91 |   1.65 |
-| Feb     |        2.54 |       2.05 |   0.49 |
-| Mar     |        3.19 |       3.44 |  -0.24 |
-| Apr     |        2.75 |       1.45 |   1.3  |
-| May     |        4.35 |       1.71 |   2.64 |
-| Jun     |        4.72 |       2.66 |   2.06 |
-| Jul     |        6.97 |       3.94 |   3.03 |
-| Aug     |        4.24 |       3.16 |   1.07 |
-| Sep     |        2.1  |       1.73 |   0.37 |
+| Oct     |        2.1  |       1.18 |   0.92 |
+| Nov     |        1.84 |       2.65 |  -0.8  |
+| Dec     |        2.4  |       2.53 |  -0.13 |
+| Jan     |        5.57 |       3.91 |   1.66 |
+| Feb     |        2.52 |       2.05 |   0.46 |
+| Mar     |        3.2  |       3.44 |  -0.24 |
+| Apr     |        2.72 |       1.45 |   1.27 |
+| May     |        4.32 |       1.71 |   2.62 |
+| Jun     |        4.75 |       2.66 |   2.09 |
+| Jul     |        6.98 |       3.94 |   3.04 |
+| Aug     |        4.2  |       3.16 |   1.04 |
+| Sep     |        2.12 |       1.73 |   0.38 |
 
-Simpler version with only 4 factors (month, departure time, airline, departure airport): loss ratio 71.2% vs 71.1%, test AUC 0.623 vs 0.628. Almost the same result, so the other three factors can be left out.
+**How much of this is rounding?** Prices are rounded up to .99. At exact prices the insurer would have kept **$21** of every $100 instead of $29, and tier A would have lost money:
+
+| Tier     |   Exact price |   Price |   Kept % at exact price |   Kept % at .99 price |
+|:---------|--------------:|--------:|------------------------:|----------------------:|
+| A (low)  |          2.55 |    2.99 |                   -6.3  |                  9.35 |
+| B        |          5.25 |    5.99 |                   24.95 |                 34.21 |
+| C        |          9.51 |    9.99 |                   35.28 |                 38.42 |
+| D (high) |         14.09 |   14.99 |                   30.97 |                 35.13 |
+
+**Were the other three factors worth adding?** No: with seven factors the insurer would have kept 28.9% instead of 28.8%.
 
 ### Expected vs actual claims
 
@@ -323,10 +334,10 @@ Simpler version with only 4 factors (month, departure time, airline, departure a
 
 | Tier     | Top departure bands                                      | Top months            | Top origins                |
 |:---------|:---------------------------------------------------------|:----------------------|:---------------------------|
-| A (low)  | Early 05-08 28%, Morning 09-11 24%, Midday 12-14 18%     | 11 16%, 10 16%, 9 15% | Other 24%, ATL 6%, DEN 5%  |
-| B        | Early 05-08 22%, Afternoon 15-17 20%, Midday 12-14 18%   | 8 14%, 5 14%, 6 13%   | Other 32%, DFW 5%, ORD 5%  |
-| C        | Afternoon 15-17 24%, Evening 18-20 24%, Midday 12-14 18% | 7 24%, 1 21%, 6 17%   | Other 35%, DFW 8%, ORD 5%  |
-| D (high) | Evening 18-20 37%, Afternoon 15-17 33%, Midday 12-14 15% | 7 50%, 1 34%, 6 9%    | Other 33%, DFW 11%, DCA 8% |
+| A (low)  | Early 05-08 28%, Morning 09-11 24%, Midday 12-14 18%     | 11 16%, 10 16%, 9 14% | Other 24%, ATL 6%, DEN 5%  |
+| B        | Early 05-08 22%, Afternoon 15-17 20%, Midday 12-14 18%   | 8 14%, 5 14%, 6 12%   | Other 33%, DFW 5%, ORD 5%  |
+| C        | Afternoon 15-17 25%, Evening 18-20 24%, Early 05-08 17%  | 7 25%, 1 20%, 6 18%   | Other 35%, DFW 8%, ORD 5%  |
+| D (high) | Evening 18-20 38%, Afternoon 15-17 32%, Midday 12-14 16% | 7 50%, 1 35%, 6 9%    | Other 31%, DFW 11%, DCA 8% |
 
 ### Why not one flat price?
 
@@ -334,7 +345,7 @@ Simpler version with only 4 factors (month, departure time, airline, departure a
 
 | Tier     |   Loss ratio % at flat price |   Loss ratio % at tier price |   Loss ratio % at exact tier price |
 |:---------|-----------------------------:|-----------------------------:|-----------------------------------:|
-| A (low)  |                         53.3 |                         88.9 |                              103.7 |
-| B        |                         78.5 |                         65.4 |                               75   |
-| C        |                        126.6 |                         63.2 |                               67.2 |
-| D (high) |                        196   |                         65.2 |                               67.8 |
+| A (low)  |                         54.3 |                         90.7 |                              106.3 |
+| B        |                         79   |                         65.8 |                               75   |
+| C        |                        123.3 |                         61.6 |                               64.7 |
+| D (high) |                        194.9 |                         64.9 |                               69   |

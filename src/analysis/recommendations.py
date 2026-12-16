@@ -2,29 +2,30 @@
 
 Usage:  python -m src.analysis.recommendations     (needs SQL Server on the first run; results are cached)
 
-1. New prices: rebuild the price list with the latest two years and test it in calmer and worse years.
-2. Regular updates: replay the latest year, updating prices with only the data that was published at the time.
-3. Where to launch: which regions, airlines and airports reach the target in two different years?
+1. Shape of the bad year: did claims rise by the same points for every flight, or in proportion to the risk? (`shock.py`)
+2. New prices: the latest two years of claims plus a flat shock charge, tested in calmer and worse years.
+3. Regular updates: replay the latest year, updating prices with only the data that was published at the time.
+4. Where to launch: which regions, airlines and airports reach the target in two different years?
 
 Same method as `price_tiers.py` (four factors, four tiers), one policy per flight, before running costs.
-Writes reports/analysis/recommendations_results.md and reports/figures/memo_launch_regions.png.
+Writes reports/analysis/recommendations_results.md and reports/figures/memo_launch_regions.png and q4_flat_shock.png.
 """
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
 
 from src.analysis import charts as ch
 from src.analysis.data import query
-from src.analysis.q3_q4_risk_pricing import (LOSS_RATIO, PAYOUT, ROOT, TEST, TIER_NAMES, TIER_SHARES, TOP_ORIGINS, TRAIN,
-                                             design, fit, price)
+from src.analysis.q3_q4_risk_pricing import (LOSS_RATIO, PAYOUT, PRICE_FACTORS as FACTORS, ROOT, TEST, TIER_NAMES,
+                                             TIER_SHARES, TOP_ORIGINS, TRAIN, design, fit, price)
+from src.analysis.shock import ShockTest, flat_charge, nearest_99, shock_chart, shape_of_rise
 
 log = logging.getLogger(__name__)
 OUT_MD = ROOT / "reports" / "analysis" / "recommendations_results.md"
-FACTORS = ["brand_code", "dep_band", "month", "origin_grp"]
 TARGET_KEPT = 100 * (1 - LOSS_RATIO)
 LATEST_TWO_YEARS = ("2024-10", "2026-09")
 YEAR_BEFORE = ("2024-10", "2025-09")
@@ -63,6 +64,22 @@ class PriceList:
         rate = t.claims / t.flights
         return cls(model, columns, cuts, rate.to_numpy(), rate.map(price).to_numpy())
 
+    @property
+    def exact(self) -> np.ndarray:
+        """Prices before rounding: expected claims / target loss ratio."""
+        return self.claim_rate * PAYOUT / LOSS_RATIO
+
+    def at(self, usd: np.ndarray) -> "PriceList":
+        """The same four groups of flights, at other prices."""
+        return replace(self, usd=np.asarray(usd))
+
+    def expected(self, flights: pd.DataFrame) -> pd.DataFrame:
+        """Add the expected claim rate (p) to every row."""
+        combos = flights[FACTORS].drop_duplicates()
+        p = np.asarray(self.model.predict(design(combos, FACTORS, self.columns)))
+        rows = flights.merge(combos.assign(p=p), on=FACTORS, validate="many_to_one")
+        return rows.groupby(FACTORS, as_index=False).agg(flights=("flights", "sum"), claims=("claims", "sum"), p=("p", "first"))
+
     def sell(self, flights: pd.DataFrame) -> pd.DataFrame:
         """One policy per flight: add tier, money collected and money paid out."""
         combos = flights[FACTORS].drop_duplicates()
@@ -96,6 +113,16 @@ def money(sold: pd.DataFrame, claims_factor: float = 1.0) -> dict[str, float]:
     collected, paid = sold.collected.sum(), sold.paid.sum() * claims_factor
     return {"Average price": collected / sold.flights.sum(), "Collected $M": collected / 1e6, "Paid out $M": paid / 1e6,
             "Kept $M": (collected - paid) / 1e6, "Kept of every $100": 100 * (1 - paid / collected)}
+
+
+def kept_by_tier(sold: pd.DataFrame) -> np.ndarray:
+    t = sold.groupby("tier")[["collected", "paid"]].sum()
+    return (100 * (1 - t.paid / t.collected)).to_numpy()
+
+
+def shape_row(label: str, t: ShockTest) -> dict[str, object]:
+    return {"Year": label, "Rise, claims per 100 flights": t.points, "Rise, %": 100 * (t.ratio - 1),
+            "Typical miss: same points for every flight": t.error_flat, "Typical miss: same % for every flight": t.error_share}
 
 
 def replay(flights: pd.DataFrame, every: int) -> pd.DataFrame:
@@ -161,9 +188,51 @@ def main() -> None:
     flights = load_flights()
     latest, before = between(flights, TEST), between(flights, YEAR_BEFORE)
     today = PriceList.from_months(flights, *TRAIN)
-    new = PriceList.from_months(flights, *LATEST_TWO_YEARS)
+    earlier = PriceList.from_months(flights, *BEFORE_THAT)
 
-    # ---------------- 1. new prices
+    # ---------------- 1. did the bad year add the same points to every flight?
+    shape, shape_before = shape_of_rise(today.expected(latest)), shape_of_rise(earlier.expected(before))
+    shock_chart(shape)
+    # two ways to collect the same extra money in the latest year, starting from the exact planned prices
+    exact = today.at(today.exact)
+    sold_exact = exact.sell(latest)
+    extra = flat_charge(sold_exact.flights, sold_exact.claims, sold_exact.collected / sold_exact.flights, PAYOUT, LOSS_RATIO)
+    times = 1 + extra / money(sold_exact)["Average price"]
+    flat_usd, share_usd = today.exact + extra, today.exact * times
+    rules = pd.DataFrame({"Tier": TIER_NAMES, "Exact planned price": today.exact, "Kept of $100": kept_by_tier(sold_exact),
+                          f"Price + ${extra:.2f} each": flat_usd,
+                          "Kept of $100, flat": kept_by_tier(today.at(flat_usd).sell(latest)),
+                          f"Price + {100 * (times - 1):.0f}% each": share_usd,
+                          "Kept of $100, proportional": kept_by_tier(today.at(share_usd).sell(latest))})
+
+    # ---------------- 2. new prices = latest two years + flat shock charge, to the nearest .99
+    base = PriceList.from_months(flights, *LATEST_TWO_YEARS)
+    sold_base = base.at(base.exact).sell(latest)
+    charge = round(flat_charge(sold_base.flights, sold_base.claims, sold_base.collected / sold_base.flights, PAYOUT,
+                               LOSS_RATIO), 1)
+    new = base.at([nearest_99(p + charge) for p in base.exact])
+    steps = pd.DataFrame({"Tier": TIER_NAMES, "Claims per 100": 100 * base.claim_rate, "Exact price": base.exact,
+                          "Shock charge": charge, "Together": base.exact + charge, "New price": new.usd})
+
+    def kept(prices: PriceList, months: pd.DataFrame) -> float:
+        return money(prices.sell(months))["Kept of every $100"]
+    rounding = pd.DataFrame([
+        {"Prices": "Planned", "Year": "Oct 2025 - Sep 2026 (the test year)", "At exact prices": kept(exact, latest),
+         "At .99 prices": kept(today, latest)},
+        {"Prices": "Same method, one year earlier", "Year": "Oct 2024 - Sep 2025",
+         "At exact prices": kept(earlier.at(earlier.exact), before), "At .99 prices": kept(earlier, before)},
+        {"Prices": "New, without the shock charge", "Year": "Oct 2025 - Sep 2026, if it repeats",
+         "At exact prices": kept(base.at(base.exact), latest),
+         "At .99 prices": kept(base.at([nearest_99(p) for p in base.exact]), latest)},
+        {"Prices": "New, with the shock charge", "Year": "Oct 2025 - Sep 2026, if it repeats",
+         "At exact prices": kept(base.at(base.exact + charge), latest), "At .99 prices": kept(new, latest)}])
+    # another surprise of the same size, on top of what the new prices expect
+    hit = 100 * base.claim_rate + shape.points
+    mix = sold_base.groupby("tier").flights.sum().to_numpy()
+    again = pd.DataFrame({"Tier": TIER_NAMES, "Claims per 100": hit, "New price": new.usd,
+                          "Kept of $100": 100 * (1 - hit / new.usd)})
+    again_all = 100 * (1 - (mix * hit).sum() / (mix * new.usd).sum())
+
     prices = pd.DataFrame({"Tier": TIER_NAMES, "Planned price": today.usd, "New price": new.usd,
                            "Claims per 100 (planned prices)": 100 * today.claim_rate,
                            "Claims per 100 (new prices)": 100 * new.claim_rate})
@@ -182,7 +251,7 @@ def main() -> None:
                   {"today": sold_today, "new": sold_new}.items()}
     can_lose = 100 * (1 - per_policy["today"] / per_policy["new"])
 
-    # ---------------- 2. regular updates
+    # ---------------- 3. regular updates
     updates = [{"Prices updated": "Never (planned prices)", **money(sold_today)}]
     for label, every in [("Every 6 months", 6), ("Every 3 months", 3), ("Every month", 1)]:
         sold = replay(flights, every)
@@ -190,8 +259,10 @@ def main() -> None:
     november = between(sold, ("2025-11", "2025-11"))                  # from the monthly replay
     november_kept = (november.collected.sum() - november.paid.sum()) / 1e6
 
-    # ---------------- 3. where to launch (each year priced only with data from before it)
-    first = PriceList.from_months(flights, *BEFORE_THAT).sell(before)
+    # ---------------- 4. where to launch (each year priced only with data from before it)
+    first = earlier.sell(before)
+    regions_exact = two_years(earlier.at(earlier.exact).sell(before), sold_exact, "region")[
+        ["Kept of $100, year before", "Kept of $100, latest year"]].sort_values("Kept of $100, latest year", ascending=False)
     regions = two_years(first, sold_today, "region").sort_values("Kept of $100, latest year", ascending=False)
     region_chart(regions)
     brands = two_years(first, sold_today, "brand_code").sort_values("Kept of $100, latest year", ascending=False)
@@ -209,27 +280,50 @@ def main() -> None:
     md = ["# Numbers behind the insights memo (generated by `src/analysis/recommendations.py`)", "",
           f"One policy per flight, ${PAYOUT:.0f} per claim, before running costs. Airlines still flying in {TEST[1]}. "
           f"The target is to keep ${TARGET_KEPT:.0f} of every $100 collected. Latest year = {TEST[0]} to {TEST[1]}.", "",
-          "## 1. New prices", "",
-          f"Planned prices use claims from {TRAIN[0]} to {TRAIN[1]}. The new prices use the same method with the latest "
-          f"two years, {LATEST_TWO_YEARS[0]} to {LATEST_TWO_YEARS[1]}.", "", table(prices, False), "",
+          "## 1. Did the bad year add the same number of claims to every flight?", "",
+          f"Flights are sorted by expected risk and cut into {len(shape.groups)} equal groups. If claims rise by the same "
+          "*points* everywhere, a surprise costs the same dollars on a cheap and on an expensive policy. If they rise by the same "
+          "*percentage*, risky flights are hit hardest. The smaller miss is the better explanation.", "",
+          table(pd.DataFrame([shape_row("Oct 2025 - Sep 2026", shape), shape_row("Oct 2024 - Sep 2025", shape_before)]), False), "",
+          "![Flat shock](../figures/q4_flat_shock.png)", "",
+          f"**The rise was flat:** about {shape.points:.1f} extra claims per 100 flights, for safe and risky flights. The price rule "
+          "(claims / 0.60) adds a margin in proportion to the price, so the cheapest price had the smallest buffer.", "",
+          "Two ways to collect the same extra money in the test year. The size is chosen with hindsight; the comparison is about "
+          "the *shape*:", "", table(rules, False), "",
+          f"A flat amount lifts the cheapest price from {rules['Kept of $100'][0]:.0f} to {rules['Kept of $100, flat'][0]:.0f} kept of "
+          f"$100. The same money added as a percentage leaves it at {rules['Kept of $100, proportional'][0]:.0f}.", "",
+          "## 2. New prices", "",
+          f"Planned prices use claims from {TRAIN[0]} to {TRAIN[1]}, rounded up to .99. The new prices use the latest two years, "
+          f"{LATEST_TWO_YEARS[0]} to {LATEST_TWO_YEARS[1]}, plus a flat **shock charge of ${charge:.2f}** per policy, rounded to the "
+          "*nearest* .99.", "", table(steps, False), "",
+          f"**Where does ${charge:.2f} come from?** It is what every policy needs, at exact prices, to keep ${TARGET_KEPT:.0f} of every "
+          f"$100 if the latest year repeats. It pays for {charge * LOSS_RATIO:.1f} extra claims per 100 flights. The size rests on one "
+          "bad year, so it is a business choice, not a law.", "",
+          "### How much depends on rounding?", "", "Kept of every $100:", "", table(rounding, False), "",
+          "The planned result was helped by rounding up. The new prices don't need that help: the shock charge does the work on "
+          "purpose.", "",
+          "### What the new prices would keep", "", table(prices, False), "",
           f"Average price: ${money(sold_today)['Average price']:.2f} planned, ${money(sold_new)['Average price']:.2f} new.", "",
           table(pd.DataFrame(futures), False), "",
+          f"**Another surprise of the same size** (+{shape.points:.2f} claims per 100 flights on top of what the new prices expect): "
+          f"the insurer keeps ${again_all:.0f} of every $100, and no tier loses money.", "", table(again, False), "",
           "**Limit:** the new prices already include the latest year, so \"the latest year again\" shows what happens if it "
           "repeats. It is not a test on unseen data.", "",
           f"**What if higher prices reduce sales?** At the latest year's claims, the new prices keep "
           f"${per_policy['new']:.2f} per policy instead of ${per_policy['today']:.2f}. We would still keep more money in "
           f"total unless sales fall by more than **{can_lose:.0f}%** (if the lost customers are average risks)."
           "", "",
-          "## 2. Do regular price updates help?", "",
+          "## 3. Do regular price updates help?", "",
           f"The latest year replayed. Each update uses the 24 months that were already published ({PUBLICATION_LAG} months' "
           "delay).", "", table(pd.DataFrame(updates), False), "",
           f"November 2025, with monthly updates, keeps {november_kept:+.1f} $M. No update could have known about the flight cuts.", "",
-          "## 3. Where to launch", "",
+          "## 4. Where to launch", "",
           f"Each year is priced only with data from before it: the year before ({YEAR_BEFORE[0]} to {YEAR_BEFORE[1]}) with "
           f"{BEFORE_THAT[0]} to {BEFORE_THAT[1]}, the latest year with {TRAIN[0]} to {TRAIN[1]}. All flights together kept "
           f"${money(first)['Kept of every $100']:.0f} of every $100 in the year before and "
           f"${money(sold_today)['Kept of every $100']:.0f} in the latest year.", "",
           "### Regions (US Census Bureau, by departure airport)", "", table(regions), "",
+          "The same comparison at exact prices, without the help of rounding (kept of every $100):", "", table(regions_exact), "",
           f"West in the latest year: {100 * west_today.flights.sum() / sold_today.flights.sum():.0f}% of flights, months that "
           f"lost money: {', '.join(west_losing) or 'none'}. With the new prices, the West would keep "
           f"${money(west_new)['Kept of every $100']:.0f} of every $100 if the latest year repeated.", "",

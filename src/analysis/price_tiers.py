@@ -2,8 +2,8 @@
 
 Usage:  python -m src.analysis.price_tiers
 
-Uses the simple version recommended in Phase 4: four factors (month, departure time, airline, departure airport).
-The prices are based on Oct 2023 - Sep 2025, the same window as the Phase 4 back-test. Safe to re-run: both tables are
+Uses the pricing model of `q3_q4_risk_pricing.py`: four factors (month, departure time, airline, departure airport).
+The prices are based on Oct 2023 - Sep 2025, the same window as the back-test in the report. Safe to re-run: both tables are
 replaced in one transaction.
 """
 from __future__ import annotations
@@ -15,12 +15,11 @@ import numpy as np
 import pandas as pd
 
 from src.analysis.data import query
-from src.analysis.q3_q4_risk_pricing import (LOSS_RATIO, PAYOUT, TIER_NAMES, TIER_SHARES, TRAIN, design, fit,
+from src.analysis.q3_q4_risk_pricing import (LOSS_RATIO, PAYOUT, PRICE_FACTORS, TIER_NAMES, TIER_SHARES, TRAIN, design, fit,
                                              load_cells, price)
 from src.pipeline.db import connect
 
 log = logging.getLogger(__name__)
-SIMPLE_FACTORS = ["brand_code", "dep_band", "month", "origin_grp"]
 BAND_ORDER = {"Early 05-08": 1, "Morning 09-11": 2, "Midday 12-14": 3, "Afternoon 15-17": 4, "Evening 18-20": 5,
               "Night 21-04": 6}
 
@@ -28,8 +27,8 @@ BAND_ORDER = {"Early 05-08": 1, "Morning 09-11": 2, "Midday 12-14": 3, "Afternoo
 def build() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return (tiers: one row per tier, price_list: one row per airline x airport group x month x time band)."""
     cells = load_cells()
-    train = (cells[cells.period == "train"].groupby(SIMPLE_FACTORS, as_index=False)[["flights", "claims"]].sum())
-    model, cols = fit(train, SIMPLE_FACTORS)
+    train = (cells[cells.period == "train"].groupby(PRICE_FACTORS, as_index=False)[["flights", "claims"]].sum())
+    model, cols = fit(train, PRICE_FACTORS)
     train["p"] = np.asarray(model.fittedvalues)
 
     ranked = train.sort_values("p").reset_index(drop=True)
@@ -48,8 +47,8 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
                           "expected_claim_rate": rate.to_numpy()})
 
     # every possible combination, so any flight of a priced airline finds its tier
-    grid = pd.DataFrame(itertools.product(*(sorted(train[f].unique()) for f in SIMPLE_FACTORS)), columns=SIMPLE_FACTORS)
-    grid["predicted_claim_rate"] = np.asarray(model.predict(design(grid, SIMPLE_FACTORS, cols)))
+    grid = pd.DataFrame(itertools.product(*(sorted(train[f].unique()) for f in PRICE_FACTORS)), columns=PRICE_FACTORS)
+    grid["predicted_claim_rate"] = np.asarray(model.predict(design(grid, PRICE_FACTORS, cols)))
     grid["tier_id"] = tier_id(grid.predicted_claim_rate)
 
     carriers = query("SELECT carrier_id, iata_code FROM core.dim_carrier WHERE is_brand = 1").set_index("iata_code")

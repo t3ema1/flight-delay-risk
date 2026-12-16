@@ -12,6 +12,8 @@ Method
   with its number of flights and claims. This gives exactly the same estimates as fitting on 17M individual
   flights, at a fraction of the cost.
 * Factor importance: how much worse the model fits (deviance increase) when that factor is removed.
+* Two models, two jobs. Q3 tests seven factors to see which ones matter. All prices (Q4, dashboard, memo) come from a
+  second model with only the four factors that matter: month, departure time, airline and departure airport.
 * Pricing: predicted claim probability per cell -> 4 tiers by flight-weighted quantiles (50/30/15/5%) ->
   premium = tier's expected payout / target loss ratio. Back-test: price the test year with these tiers.
 """
@@ -40,6 +42,7 @@ TRAIN = ("2023-10", "2025-09")
 TEST = ("2025-10", "2026-09")
 TOP_ORIGINS = 40
 FACTORS = ["brand_code", "is_partner_operated", "dep_band", "month", "day_name", "origin_grp", "distance_band"]
+PRICE_FACTORS = ["brand_code", "dep_band", "month", "origin_grp"]     # the only factors used for prices, everywhere
 FACTOR_LABELS = {"brand_code": "Brand", "is_partner_operated": "Partner-operated", "dep_band": "Departure time",
                  "month": "Month", "day_name": "Day of week", "origin_grp": "Origin airport",
                  "distance_band": "Distance"}
@@ -158,19 +161,31 @@ def main() -> None:
            .rename(columns={"level": "Airport", "odds_ratio": "Odds ratio", "ci_low": "95% CI low",
                             "ci_high": "95% CI high"}).round(2).to_markdown(index=False), ""]
 
+    # pricing model: four factors. One row per combination, so a combination can never be split over two tiers
+    combos = train.groupby(PRICE_FACTORS, as_index=False)[["flights", "claims"]].sum()
+    pricing, price_cols = fit(combos, PRICE_FACTORS)
+
+    def add_expected(df: pd.DataFrame) -> pd.DataFrame:
+        keys = df[PRICE_FACTORS].drop_duplicates()
+        keys = keys.assign(p=np.asarray(pricing.predict(design(keys, PRICE_FACTORS, price_cols))))
+        return df.merge(keys, on=PRICE_FACTORS, validate="many_to_one")
+
+    train["p7"], test["p7"] = full.fittedvalues, full.predict(design(test, FACTORS, cols))
+    train, test = add_expected(train), add_expected(test)
+
     # model quality on the unseen test year
-    X_test = design(test, FACTORS, cols)
-    test["p"] = full.predict(X_test)
-    train["p"] = full.fittedvalues
+    auc_test7 = weighted_auc(test.p7.to_numpy(), test.claims.to_numpy(), test.flights.to_numpy())
     auc_train = weighted_auc(train.p.to_numpy(), train.claims.to_numpy(), train.flights.to_numpy())
     auc_test = weighted_auc(test.p.to_numpy(), test.claims.to_numpy(), test.flights.to_numpy())
     pred_rate = (test.p * test.flights).sum() / test.flights.sum()
     actual_rate = test.claims.sum() / test.flights.sum()
     md += ["### Model quality", "",
+           "All prices use the **pricing model**: month, departure time, airline and departure airport. Day of week, distance "
+           "and partner airline were tested above and left out.", "",
            f"- AUC (ability to rank risky flights above safe ones; 0.5 = random, 1 = perfect): "
-           f"training {auc_train:.3f}, **test {auc_test:.3f}**.",
+           f"training {auc_train:.3f}, **test {auc_test:.3f}**. With all seven factors it would be {auc_test7:.3f}.",
            f"- Test year: predicted claim rate {100 * pred_rate:.2f}% vs actual **{100 * actual_rate:.2f}%** "
-           f"(actual/predicted = {actual_rate / pred_rate:.2f}). The model ranks well, but the overall level of risk "
+           f"(actual/predicted = {actual_rate / pred_rate:.2f}). The model still puts flights in the right order, but the overall level of risk "
            f"rose after the training window, see Q4.", ""]
 
     # ---------------- Q4: tiers
@@ -304,15 +319,12 @@ def main() -> None:
     monthly = test.groupby("month")[["collected", "paid"]].sum().loc[[10, 11, 12, *range(1, 10)]] / 1e6
     monthly["kept"] = monthly.collected - monthly.paid
     losing = [calendar.month_name[m] for m in monthly.index[monthly.kept < 0]]
-    simple = ["brand_code", "dep_band", "month", "origin_grp"]
-    m4, cols4 = fit(train, simple)
-    p4_tr, p4_te = pd.Series(m4.fittedvalues).to_numpy(), np.asarray(m4.predict(design(test, simple, cols4)))
-    s4 = pd.DataFrame({"p": p4_tr, "f": train.flights.to_numpy(), "c": train.claims.to_numpy()}).sort_values("p")
-    cut4 = [float(s4.p[(s4.f.cumsum() / s4.f.sum()) >= s].iloc[0]) for s in np.cumsum(TIER_SHARES)[:-1]]
-    g4 = s4.groupby(np.digitize(s4.p, cut4, right=True))[["f", "c"]].sum()
-    prem4 = (g4.c / g4.f).map(price).to_numpy()[np.digitize(p4_te, cut4, right=True)]
-    lr4 = 100 * test.paid.sum() / (test.flights.to_numpy() * prem4).sum()
-    auc4 = weighted_auc(p4_te, test.claims.to_numpy(), test.flights.to_numpy())
+    # would the three factors we left out have made the prices better?
+    s7 = train.sort_values("p7")
+    cut7 = [float(s7.p7[(s7.flights.cumsum() / s7.flights.sum()) >= s].iloc[0]) for s in np.cumsum(TIER_SHARES)[:-1]]
+    g7 = s7.groupby(np.digitize(s7.p7, cut7, right=True))[["flights", "claims"]].sum()
+    prem7 = (g7.claims / g7.flights).map(price).to_numpy()[np.digitize(test.p7, cut7, right=True)]
+    kept7 = 100 * (1 - test.paid.sum() / (test.flights.to_numpy() * prem7).sum())
     md += ["### Would we have made money?", "",
            f"If every flight in the test year had one policy: collected **${total.collected / 1e6:.1f}M**, paid out "
            f"**${total.paid / 1e6:.1f}M**, kept **${(total.collected - total.paid) / 1e6:.1f}M** ({kept_all:.0f}% of the "
@@ -327,9 +339,14 @@ def main() -> None:
            monthly.round(2).rename(index=lambda m: calendar.month_abbr[m])
            .rename(columns={"collected": "Collected", "paid": "Paid out", "kept": "Kept"})
            .rename_axis("Month").reset_index().to_markdown(index=False), "",
-           f"Simpler version with only 4 factors (month, departure time, airline, departure airport): loss ratio "
-           f"{lr4:.1f}% vs {tier_lr:.1f}%, test AUC {auc4:.3f} vs {auc_test:.3f}. Almost the same result, so the other three "
-           f"factors can be left out.", "", "### Expected vs actual claims", ""]
+           f"**How much of this is rounding?** Prices are rounded up to .99. At exact prices the insurer would have kept "
+           f"**${100 - tier_lr_exact:.0f}** of every $100 instead of ${kept_all:.0f}, and tier A would have lost money:", "",
+           pd.DataFrame({"Tier": t_out.tier, "Exact price": t_out.train_claim_pct / LOSS_RATIO * PAYOUT / 100,
+                         "Price": t_out.premium,
+                         "Kept % at exact price": 100 * (1 - t_out.test_claim_pct / t_out.train_claim_pct * LOSS_RATIO),
+                         "Kept % at .99 price": 100 - t_out["test_loss_ratio_%"]}).round(2).to_markdown(index=False), "",
+           f"**Were the other three factors worth adding?** No: with seven factors the insurer would have kept "
+           f"{kept7:.1f}% instead of {kept_all:.1f}%.", "", "### Expected vs actual claims", ""]
 
     # chart: predicted (train) vs actual (test) claim rate per tier
     fig, ax = ch.new_figure(8, 4)

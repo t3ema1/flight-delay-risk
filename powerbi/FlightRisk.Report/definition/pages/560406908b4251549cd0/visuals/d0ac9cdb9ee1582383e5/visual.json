@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Prices: Oct 2023 – Sep 2025 claims. Results: later months only, one policy per flight, before running costs. Uses the simple 4-factor prices, so totals differ slightly from the written report.",
+                    "value": "Prices: Oct 2023 – Sep 2025 claims, rounded up to .99 (this helps the result: see the memo). Results: later months only, one policy per flight, before running costs.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#666666"

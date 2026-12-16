@@ -178,5 +178,5 @@ For this combination, we expect about **5 claims per 100 flights**. That puts it
 ## How this one flight shows up in the analysis
 - Q1 counts it as a **Delta** claim (the brand), not an Endeavor claim, because customers buy from Delta.
 - Q2 attributes its delay to the **carrier** (187 min) and the **air-traffic system** (52 min).
-- Q3 compares seven facts about each flight, including the day of the week and the distance. Q4 showed that four are enough
-  for pricing, so the dashboard's prices use the four in step 5.
+- Q3 compares seven facts about each flight, including the day of the week and the distance. Four are enough for pricing, so
+  every price uses the four in step 5.

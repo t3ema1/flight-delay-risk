@@ -2,9 +2,57 @@
 
 One policy per flight, $100 per claim, before running costs. Airlines still flying in 2026-09. The target is to keep $40 of every $100 collected. Latest year = 2025-10 to 2026-09.
 
-## 1. New prices
+## 1. Did the bad year add the same number of claims to every flight?
 
-Planned prices use claims from 2023-10 to 2025-09. The new prices use the same method with the latest two years, 2024-10 to 2026-09.
+Flights are sorted by expected risk and cut into 20 equal groups. If claims rise by the same *points* everywhere, a surprise costs the same dollars on a cheap and on an expensive policy. If they rise by the same *percentage*, risky flights are hit hardest. The smaller miss is the better explanation.
+
+| Year                |   Rise, claims per 100 flights |   Rise, % |   Typical miss: same points for every flight |   Typical miss: same % for every flight |
+|:--------------------|-------------------------------:|----------:|---------------------------------------------:|----------------------------------------:|
+| Oct 2025 - Sep 2026 |                           0.95 |     31.65 |                                         0.31 |                                    0.78 |
+| Oct 2024 - Sep 2025 |                           0.23 |      7.91 |                                         0.20 |                                    0.26 |
+
+![Flat shock](../figures/q4_flat_shock.png)
+
+**The rise was flat:** about 0.9 extra claims per 100 flights, for safe and risky flights. The price rule (claims / 0.60) adds a margin in proportion to the price, so the cheapest price had the smallest buffer.
+
+Two ways to collect the same extra money in the test year. The size is chosen with hindsight; the comparison is about the *shape*:
+
+| Tier     |   Exact planned price |   Kept of $100 |   Price + $1.59 each |   Kept of $100, flat |   Price + 32% each |   Kept of $100, proportional |
+|:---------|----------------------:|---------------:|---------------------:|---------------------:|-------------------:|-----------------------------:|
+| A (low)  |                  2.55 |          -6.30 |                 4.14 |                34.58 |               3.36 |                        19.43 |
+| B        |                  5.25 |          24.95 |                 6.84 |                42.42 |               6.93 |                        43.12 |
+| C        |                  9.51 |          35.28 |                11.10 |                44.57 |              12.54 |                        50.95 |
+| D (high) |                 14.09 |          30.97 |                15.68 |                37.98 |              18.58 |                        47.67 |
+
+A flat amount lifts the cheapest price from -6 to 35 kept of $100. The same money added as a percentage leaves it at 19.
+
+## 2. New prices
+
+Planned prices use claims from 2023-10 to 2025-09, rounded up to .99. The new prices use the latest two years, 2024-10 to 2026-09, plus a flat **shock charge of $0.70** per policy, rounded to the *nearest* .99.
+
+| Tier     |   Claims per 100 |   Exact price |   Shock charge |   Together |   New price |
+|:---------|-----------------:|--------------:|---------------:|-----------:|------------:|
+| A (low)  |             2.00 |          3.33 |           0.70 |       4.03 |        3.99 |
+| B        |             3.79 |          6.32 |           0.70 |       7.02 |        6.99 |
+| C        |             6.01 |         10.01 |           0.70 |      10.71 |       10.99 |
+| D (high) |             9.86 |         16.43 |           0.70 |      17.13 |       16.99 |
+
+**Where does $0.70 come from?** It is what every policy needs, at exact prices, to keep $40 of every $100 if the latest year repeats. It pays for 0.4 extra claims per 100 flights. The size rests on one bad year, so it is a business choice, not a law.
+
+### How much depends on rounding?
+
+Kept of every $100:
+
+| Prices                        | Year                                |   At exact prices |   At .99 prices |
+|:------------------------------|:------------------------------------|------------------:|----------------:|
+| Planned                       | Oct 2025 - Sep 2026 (the test year) |             20.84 |           28.83 |
+| Same method, one year earlier | Oct 2024 - Sep 2025                 |             36.57 |           40.63 |
+| New, without the shock charge | Oct 2025 - Sep 2026, if it repeats  |             32.84 |           29.29 |
+| New, with the shock charge    | Oct 2025 - Sep 2026, if it repeats  |             39.99 |           40.03 |
+
+The planned result was helped by rounding up. The new prices don't need that help: the shock charge does the work on purpose.
+
+### What the new prices would keep
 
 | Tier     |   Planned price |   New price |   Claims per 100 (planned prices) |   Claims per 100 (new prices) |
 |:---------|----------------:|------------:|----------------------------------:|------------------------------:|
@@ -22,11 +70,20 @@ Average price: $5.55 planned, $6.59 new.
 | Claims 10% higher than the latest year   |                          21.72 |                      34.03 |                      9.28 |                 17.25 |
 | Claims rise 28% again                    |                           8.93 |                      23.26 |                      3.82 |                 11.79 |
 
+**Another surprise of the same size** (+0.95 claims per 100 flights on top of what the new prices expect): the insurer keeps $32 of every $100, and no tier loses money.
+
+| Tier     |   Claims per 100 |   New price |   Kept of $100 |
+|:---------|-----------------:|------------:|---------------:|
+| A (low)  |             2.95 |        3.99 |          26.11 |
+| B        |             4.74 |        6.99 |          32.14 |
+| C        |             6.96 |       10.99 |          36.69 |
+| D (high) |            10.81 |       16.99 |          36.39 |
+
 **Limit:** the new prices already include the latest year, so "the latest year again" shows what happens if it repeats. It is not a test on unseen data.
 
 **What if higher prices reduce sales?** At the latest year's claims, the new prices keep $2.64 per policy instead of $1.60. We would still keep more money in total unless sales fall by more than **39%** (if the lost customers are average risks).
 
-## 2. Do regular price updates help?
+## 3. Do regular price updates help?
 
 The latest year replayed. Each update uses the 24 months that were already published (3 months' delay).
 
@@ -39,7 +96,7 @@ The latest year replayed. Each update uses the 24 months that were already publi
 
 November 2025, with monthly updates, keeps -0.8 $M. No update could have known about the flight cuts.
 
-## 3. Where to launch
+## 4. Where to launch
 
 Each year is priced only with data from before it: the year before (2024-10 to 2025-09) with 2023-01 to 2024-09, the latest year with 2023-10 to 2025-09. All flights together kept $41 of every $100 in the year before and $29 in the latest year.
 
@@ -52,6 +109,16 @@ Each year is priced only with data from before it: the year before (2024-10 to 2
 | South       |              3,116,033 |                          3.64 |                          4.06 |                       32.99 |                       33.03 |                   6.25 |
 | Midwest     |              1,312,817 |                          2.98 |                          4.76 |                       41.12 |                       12.48 |                   0.89 |
 | Northeast   |                943,164 |                          3.94 |                          6.18 |                       39.75 |                        6.36 |                   0.40 |
+
+The same comparison at exact prices, without the help of rounding (kept of every $100):
+
+| region      |   Kept of $100, year before |   Kept of $100, latest year |
+|:------------|----------------------------:|----------------------------:|
+| West        |                       50.28 |                       38.83 |
+| Territories |                       57.29 |                       33.44 |
+| South       |                       28.40 |                       25.98 |
+| Midwest     |                       37.00 |                        2.45 |
+| Northeast   |                       35.83 |                       -2.91 |
 
 West in the latest year: 30% of flights, months that lost money: 2025-11. With the new prices, the West would keep $53 of every $100 if the latest year repeated.
 
