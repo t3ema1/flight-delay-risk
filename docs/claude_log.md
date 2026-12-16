@@ -1,7 +1,27 @@
 # Claude Evaluation Log
 
 How well Claude handled each phase of a realistic data-analysis project.
-For each entry: **Asked** → **Claude did** → **Correct?** → **What I had to fix** → **Rating (1–5)**.
+My review comes first. After it, each entry says what was asked, what Claude did, and what had to be corrected.
+
+## My review
+**Rating: 4 out of 5.** Very good, but I had to check and correct some things.
+
+**What Claude did well**
+- It built the database, the dashboard and the scripts much faster than I could alone.
+- It found traps in the data, such as missing values that are really claims.
+- It recalculated numbers a second way and found some of its own mistakes.
+- It explained the analysis in plain words when I asked.
+
+**What I had to question or correct**
+- **Too complicated:** some charts and explanations were too technical at first, such as Q3 and Q4.
+- **A wrong conclusion:** it said price tiers beat one flat price. My question showed that they didn't.
+- **Wrong wording:** the memo blamed November's loss mainly on the flight cuts. The review I asked for found that they explain
+  only about half of the rise.
+
+**What I decided**
+- Everything had to be clear to non-technical people.
+- I removed the airport page from the dashboard, because it repeated other charts.
+- I left monthly price updates out of the memo, because they were hard to explain and worth little.
 
 ## Phase 1: Setup (2026-12-09)
 - **Asked:** set up the project environment.
@@ -11,9 +31,6 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
   Found that SQL Server 2025 Express raised the database limit to 50 GB and recommended it. I installed SQL Server and ODBC Driver 18
   following Claude's guide (they need admin rights). Claude then verified the connection, created the `FlightRisk` database
   (SIMPLE recovery, files on D:) with schemas stg/core/mart/ops, created `.env`, and installed the VS Code mssql extension.
-- **Correct?:**
-- **What I had to fix:**
-- **Rating:**
 
 ## Phase 2: Discovery (2026-12-09)
 - **Asked:** download one month, profile it, find the data traps.
@@ -27,9 +44,6 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
   "carrier stopped reporting" guess. It also traced the 12 unattributed delays to planes that returned to origin (code 9),
   and corrected its first reading of code 9 ("diverted then cancelled"). Early signal: partner-operated Delta/United
   flights have higher claim rates than the airlines' own flights.
-- **Correct?:**
-- **What I had to fix:**
-- **Rating:**
 
 ## Phase 3: Ingestion & modeling (2026-12-09)
 - **Asked:** load all months into SQL Server and build the layers.
@@ -45,9 +59,6 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
   (5) Its own report showed double the row count (a sizing query bug); it explained and fixed it.
 - **Result:** 45 months, 28,420,378 flights, all tests passed, database 1.8 GB. Found an airport code change (PBI → DJT)
   and carriers ending (Spirit, Hawaiian, Air Wisconsin). Claim rate by month ranges from 0.89% to 6.66%.
-- **Correct?:**
-- **What I had to fix:**
-- **Rating:**
 
 ## Phase 4: Analysis (2026-12-09)
 - **Asked:** answer Q1–Q5.
@@ -83,9 +94,6 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
   match what was done.
 - **Honesty points:** reported a modest AUC (0.63), flagged that both tiered and flat prices miss the loss-ratio target
   because of the 28% trend, labelled the trend adjustment as in-sample, and marked the Nov 2025 explanation as unverified.
-- **Correct?:**
-- **What I had to fix:**
-- **Rating:**
 
 ## Phase 5: Power BI dashboard (2026-12-12)
 - **Asked for:** a five-page Power BI dashboard covering Q1-Q5, with a price finder.
@@ -117,9 +125,6 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
   to explain. Choosing an airport in the filter tells the same story on the other pages. Testing that showed a cut-off
   list when more than 6 months lost money; it now names only the worst month. The dashboard has 5 pages and 65 formulas.
 - **User decision:** Power BI connects to the local SQL Server without encryption, because both are on the same PC.
-- **Correct?:**
-- **What I had to fix:**
-- **Rating:**
 
 ## Phase 6: Insights memo (2026-12-15)
 - **Asked for:** a one-page memo for the Head of Pricing and the Head of Product.
@@ -132,9 +137,6 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
 - **Review (user request):** the numbers were right, but some wording was not. The memo said November lost money "mainly" because
   of the flight cuts, which explain under half of the rise. It also spoke of "customers leaving" a product that has not
   launched, and did not say that the $40 is an estimate. All fixed.
-- **Correct?:**
-- **What I had to fix:**
-- **Rating:**
 
 ## Phase 7: Monthly automation (2026-12-16)
 - **Asked for:** one command that loads a new month and writes a risk report, and a weekly schedule.
@@ -147,15 +149,9 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
 - **Problems found by testing:** the lock against two runs at once was not released after a run, and a bad month needed two
   pages. Both fixed.
 - **Not tested:** loading a brand-new month from the BTS site, because the site refused the connection that day.
-- **Correct?:**
-- **What I had to fix:**
-- **Rating:**
 
 ## Phase 8: Portfolio packaging (2026-12-16)
 - **Asked for:** a project that a visitor understands in two minutes, ready for GitHub.
 - **What Claude did:** the README with dashboard pictures, a sample monthly report, the license and a tidy-up.
 - **User decisions:** which GitHub account to use, hiding the email address, and keeping private notes off GitHub.
 - **Checks:** a clean copy of the uploaded files had no broken links and no private details, and all 16 tests passed in it.
-- **Correct?:**
-- **What I had to fix:**
-- **Rating:**
