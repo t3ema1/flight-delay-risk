@@ -95,6 +95,7 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 - Published on the account `t3ema1`, with a noreply commit email. Check `gh auth status` before any push.
 - README pictures of the dashboard are in `docs/images/`: take them again after a visible change to the report.
 - `reports/sample_monthly_report_2026-09.pdf` is a copy of a generated report; the other monthly reports stay out of Git.
+- Edge can return before a PDF is written: always print through `src/pipeline/pdf.py`, which waits for it.
 
 ## Conventions
 - SQL: schemas `stg`, `core`, `mart`; snake_case; every script can be re-run safely (idempotent).

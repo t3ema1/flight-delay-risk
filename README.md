@@ -59,7 +59,7 @@ flowchart LR
   tables, or read the [data model](docs/data_model.md).
 - **Python** loads the data, builds the prices and writes the reports.
 - **Power BI** shows the results. The report is saved as text files, so every change is visible in Git.
-- **One command a month** looks for new data, loads it, checks it and writes a one-page report. 16 tests cover what happens when
+- **One command a month** looks for new data, loads it, checks it and writes a one-page report. 18 tests cover what happens when
   something goes wrong, such as a broken file or a website that is down.
 
 ## What this project can't tell you

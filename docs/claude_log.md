@@ -155,3 +155,5 @@ My review comes first. After it, each entry says what was asked, what Claude did
 - **What Claude did:** the README with dashboard pictures, a sample monthly report, the license and a tidy-up.
 - **User decisions:** which GitHub account to use, hiding the email address, and keeping private notes off GitHub.
 - **Checks:** a clean copy of the uploaded files had no broken links and no private details, and all 16 tests passed in it.
+- **Problem found and fixed:** Microsoft Edge started to return before the PDF was written, which would have stopped the next monthly
+  report. The code now waits for the finished file, with two new tests.

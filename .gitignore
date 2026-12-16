@@ -30,3 +30,8 @@ Thumbs.db
 
 # Private notes: never commit or publish
 docs/interview_notes.md
+
+# Six-page summary for job applications: kept on this PC only
+reports/project_summary.*
+scripts/summary_to_pdf.py
+docs/images/sample_monthly_report.png
