@@ -1,7 +1,7 @@
 # Decision log
 
-I built this project with **Claude Code**, an AI assistant. It wrote the code and the first drafts. I set the goals, asked questions
-until I could explain every result, and decided what stayed. This log shows those decisions: what I asked, what I rejected, and why.
+I built this project with **Claude Code**, an AI assistant. It wrote the code and the first drafts. I set the goals, questioned
+the results, and decided what stayed. This log shows those decisions: what I asked, what I rejected, and why.
 
 **My rating of the AI's work: 4 out of 5.** It was fast, it found traps in the data, and it often caught its own mistakes. But it made
 some things too complicated, and some of its conclusions were wrong until I questioned them.
@@ -14,15 +14,15 @@ some things too complicated, and some of its conclusions were wrong until I ques
 - **Decision:** the claim was removed. The real reason for four prices is that each risk group pays for its own claims.
 
 ### 2. "What does trend adjustment mean?"
-- **The AI's proposal:** raise the prices by last year's trend, with a chart showing that this reaches the target. I didn't
-  understand it, and asked to remove it if it wasn't necessary.
+- **The AI's proposal:** raise the prices by last year's trend, with a chart showing that this reaches the target. I asked
+  what it meant, and to remove it if it wasn't necessary.
 - **What came out:** the check was circular, because the trend was measured on the same year it was tested on.
 - **Decision:** removed from the chart and the report.
 
 ### 3. "How do you know that updating prices every three months keeps $30?"
 - **The AI's proposal:** a third recommendation in the memo, to update the prices regularly.
 - **What came out:** in a replay of the year, updates every three months kept $30 of every $100 instead of $29.
-- **Decision:** left out of the memo. It was hard to explain and worth very little.
+- **Decision:** left out of the memo. It added only about $1 per $100, too little for a one-page memo.
 
 ### 4. "Review the memo and make sure it is correct"
 - **The AI's wording:** November 2025 lost money "mainly" because of the government's flight cuts.
@@ -46,11 +46,11 @@ I reviewed the public project with the help of AI, and had each point checked ag
 | Decision | Why |
 |---|---|
 | **Rejected the first risk charts** (odds ratios, share of deviance) and asked for new ones | Non-technical people couldn't read them. The new charts show plain percentages |
-| **Removed the partner-airline chart** from the report, and kept one sentence | I didn't understand the chart, and the sentence says the same thing |
+| **Removed the partner-airline chart** from the report, and kept one sentence | It showed a factor that doesn't matter, and needed a method explained first. One sentence is clearer for a non-technical reader |
 | **Cut the main report from 15 to 11 charts** | I asked for a review that removes anything unnecessary. Some charts repeated others |
-| **Kept the pricing question**, after thinking about removing it | It was the hardest part to defend, but it is the point of the project. It was simplified instead |
+| **Kept the pricing question**, after thinking about removing it | It was the most complex part, but it is the point of the project. It was simplified instead |
 | **Kept the four pricing charts**, and said no to a fifth | They already answered the question |
-| **Removed the dashboard's airport page** | It repeated other charts, and I couldn't explain it well. The airport filter gives the same answer |
+| **Removed the dashboard's airport page** | It repeated other charts, and the airport filter gives the same answer |
 | **Wrote the rule for losing months into the notes** | I asked why November lost money and July didn't. The answer (surprises lose money, not risk) became a main finding |
 | **Added a note under the monthly report's table** | I asked why September 2025 had missing values. Those months were used to set the prices, so they can't test them |
 | **Left the weekly schedule off** | The database isn't always running on my PC, and the government site refused the connection on the day of the test |
