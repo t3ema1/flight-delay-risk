@@ -70,12 +70,11 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
   - Added city names to airport codes, and fixed an overlapping legend and a text-encoding slip.
   - Verified the Nov 2025 spike against news sources: FAA flight cuts at 40 airports during the shutdown.
   - Rewrote the findings report in plain language, with key terms, recommendations and limits.
-  - Added `docs/interview_notes.md`.
 - **Trend adjustment removed (user request):** it was hard to explain, and its check was circular (the trend was measured
   on the same year it was tested on). Replaced with a simpler recommendation: re-check prices every month.
 - **Wrong conclusion found through a user question:** Claude had reported that tiers "beat" a flat price (71% vs 79% loss
   ratio). The user asked why. Claude recalculated with exact prices and found 79% for both: the gap came from rounding
-  prices up to .99. Chart, report and interview notes were corrected to show the real benefit: each risk group pays for
+  prices up to .99. Chart and report were corrected to show the real benefit: each risk group pays for
   its own claims.
 - **Q4 re-checked against the brief (user request):** the report never directly answered "would we have made money?" or
   said which flights get which price. Added two charts (tiers by month, money per policy) and dollar totals. Moved the
@@ -148,6 +147,15 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
 - **Problems found by testing:** the lock against two runs at once was not released after a run, and a bad month needed two
   pages. Both fixed.
 - **Not tested:** loading a brand-new month from the BTS site, because the site refused the connection that day.
+- **Correct?:**
+- **What I had to fix:**
+- **Rating:**
+
+## Phase 8: Portfolio packaging (2026-12-16)
+- **Asked for:** a project that a visitor understands in two minutes, ready for GitHub.
+- **What Claude did:** the README with dashboard pictures, a sample monthly report, the license and a tidy-up.
+- **User decisions:** which GitHub account to use, hiding the email address, and keeping private notes off GitHub.
+- **Checks:** a clean copy of the uploaded files had no broken links and no private details, and all 16 tests passed in it.
 - **Correct?:**
 - **What I had to fix:**
 - **Rating:**

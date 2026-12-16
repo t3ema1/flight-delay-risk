@@ -21,7 +21,6 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 - `data/raw/bts/`: monthly BTS ZIPs, kept zipped and never edited. `data/raw/lookups/`: carriers, airports
 - `sql/staging|core|marts|tests/`: numbered DDL/DML scripts (`01_...sql`) run in order
 - `src/pipeline/`: ingestion and orchestration. `src/analysis/`: reusable analysis functions
-- `notebooks/`: exploration only. Logic that gets reused moves into `src/`
 - `reports/monthly/`: generated monthly risk reports. `logs/`: pipeline logs
 - `docs/`: brief, data dictionary, decisions, `claude_log.md`
 
@@ -61,7 +60,7 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 
 ## Analysis (Phase 4)
 - Summary: `reports/analysis/phase4_findings.md` (written for non-technical readers; keep it that way).
-  Interview talking points: `docs/interview_notes.md`. Modules in `src/analysis/` (q1_q2, q3_q4, q5); charts in `reports/figures/`.
+  Interview talking points: `docs/interview_notes.md` (private: git-ignored, never commit or publish it). Modules in `src/analysis/` (q1_q2, q3_q4, q5); charts in `reports/figures/`.
 - Pull aggregates via `src/analysis/data.py` (`aggregate()` on `mart.v_flights_enriched`, cached as Parquet in
   data/processed/analysis_cache). Never load raw flights into pandas.
 - Pricing scope = active brands only (`is_active_brand = 1`). Train Oct 2023–Sep 2025, test Oct 2025–Sep 2026.
@@ -91,6 +90,11 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 - The report reads the `mart.pbi_*` views, must fit on one page, and never changes prices. Watch list rule: lost money that month.
   Money rows show "–" for months the prices were built on.
 - BTS/DOT sites refused this PC's connection on 2026-12-16. Don't work around it: the user can save the ZIP by hand.
+
+## GitHub (Phase 8)
+- Published on the account `t3ema1`, with a noreply commit email. Check `gh auth status` before any push.
+- README pictures of the dashboard are in `docs/images/`: take them again after a visible change to the report.
+- `reports/sample_monthly_report_2026-09.pdf` is a copy of a generated report; the other monthly reports stay out of Git.
 
 ## Conventions
 - SQL: schemas `stg`, `core`, `mart`; snake_case; every script can be re-run safely (idempotent).

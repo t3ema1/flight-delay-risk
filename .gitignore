@@ -27,3 +27,6 @@ powerbi/**/.pbi/cache.abf
 # OS / editor
 Thumbs.db
 .DS_Store
+
+# Private notes: never commit or publish
+docs/interview_notes.md
