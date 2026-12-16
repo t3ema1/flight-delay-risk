@@ -3,15 +3,29 @@
 Database: `FlightRisk` on SQL Server 2025 Express (`localhost\SQLEXPRESS`). All objects are created by
 `scripts/setup_database.py`, which runs the scripts in `sql/` in order. Every script is safe to re-run.
 
+## In short
+- **The data moves through three stops.** `stg` is a waiting room for one month, `core` is the clean permanent store, and `mart`
+  is the easy-to-read version that reports use. A fourth area, `ops`, keeps the records of every load.
+- **`core` is a star schema.** One big table holds what happened (28.4M flights). Four small tables hold the details: airlines,
+  airports, routes and dates. Each name is stored once, and each flight keeps only ID numbers.
+- **Each flight links to two airlines:** the brand that sold the ticket and the operator that flew the plane. We price by brand,
+  because that's the name the customer sees.
+- **A month loads completely or not at all.** Fifteen checks run on every load. If a serious one fails, nothing changes.
+- **Power BI reads a summary** of about 481,000 rows, not all the flights, so it stays fast.
+
+New here? Read [data_walkthrough.md](data_walkthrough.md) first: it follows one real flight. Sections 3 and 6 below are only
+needed if you work on the pipeline.
+
+---
+
 This document explains **how the data is organised** (layers), **how the main tables fit together** (star schema),
 and **how a new month gets in** (loading pipeline and quality tests).
-To see all of this on one real flight, from raw CSV row to fact and dimension rows, read [data_walkthrough.md](data_walkthrough.md).
 
 ---
 
 ## 1. Layers: why the data passes through four "rooms"
 
-Raw BTS files are messy: 110 columns with cryptic names, times stored as `hhmm` numbers, two airlines per flight,
+Raw BTS files are messy: 119 columns with cryptic names, times stored as `hhmm` numbers, two airlines per flight,
 codes that change over time. Reports need clean, consistent, fast data. Instead of doing all of that in one
 step, the database is split into **layers**. Each layer has one job, and data only moves forward.
 

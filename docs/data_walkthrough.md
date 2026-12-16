@@ -6,6 +6,17 @@ This document follows **one real flight** through the pipeline, so each design d
 **The flight:** Delta flight 5314, Atlanta (ATL) → Alexandria, Louisiana (AEX), Friday 2 January 2026.
 It was scheduled for 15:15 and arrived **239 minutes late**, so it's a claim.
 
+## In short
+| Stop | What happens to the flight |
+|---|---|
+| 1. **Raw file** | The government's file describes it with 119 columns. Most are no use to us |
+| 2. **Staging** (`stg`) | We copy the 51 columns we need, unchanged. It's a waiting room where the month is checked |
+| 3. **Core** (`core`) | We clean the row, add our own answers ("is it a claim?" Yes: 239 is more than 180), and replace names with ID numbers |
+| 4. **Mart** (`mart`) | We join the names back on, so the flight is easy to read and to report on |
+| 5. **Price** | Our price for this flight is **$9.99**, and we would have paid the customer **$100** |
+
+Read this file first, then [data_model.md](data_model.md), which explains the whole database.
+
 ---
 
 ## Step 1. What BTS gives us (the raw file)
@@ -56,7 +67,8 @@ Our flight, showing only the columns we keep (51 of 119):
 
 The 51 kept columns are copied **with their original BTS names and values**. Nothing is cleaned yet.
 This gives one place to check the file before any of it reaches the permanent tables. `stg` holds only one month:
-it's emptied before each load (right now it holds January 2026, 602,953 rows).
+it's emptied before each load, so it always holds the last month loaded. When January 2026 was loaded, it held that
+month's 602,953 flights, including this one.
 
 ---
 
@@ -150,8 +162,21 @@ view, so nothing is stored twice.
 
 ---
 
+## Step 5. The price: what this flight would have cost and paid
+
+Four facts about the flight decide its price, and all four are known before it departs:
+
+| Airline (brand) | Departure airport | Month | Departure time |
+|---|---|---|---|
+| Delta | Atlanta | January | Afternoon 15-17 |
+
+For this combination, we expect about **5 claims per 100 flights**. That puts it in tier **C**, which costs **$9.99**
+(`mart.price_list` and `mart.price_tier`). The flight arrived 239 minutes late, so the customer would have received **$100**.
+
+---
+
 ## How this one flight shows up in the analysis
 - Q1 counts it as a **Delta** claim (the brand), not an Endeavor claim, because customers buy from Delta.
 - Q2 attributes its delay to the **carrier** (187 min) and the **air-traffic system** (52 min).
-- Q3/Q4 put it in the cell *Delta × partner-operated × Afternoon × January × Friday × ATL × Medium distance*. The model
-  gives that combination a claim probability, which sets its pricing tier.
+- Q3 compares seven facts about each flight, including the day of the week and the distance. Q4 showed that four are enough
+  for pricing, so the dashboard's prices use the four in step 5.

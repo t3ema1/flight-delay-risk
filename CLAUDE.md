@@ -81,6 +81,10 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
   above average risk or below target, red = losing money, blue = fine.
 - Report-level filter: `Still flying = Yes` (8 airlines).
 
+## Insights memo (Phase 6)
+- `reports/insights_memo.md` is the source; `python scripts\memo_to_pdf.py` makes the PDF (keep it to one page). Numbers come from
+  `python -m src.analysis.recommendations`. The user left regular price updates out of the memo on purpose.
+
 ## Conventions
 - SQL: schemas `stg`, `core`, `mart`; snake_case; every script can be re-run safely (idempotent).
 - Python: type hints, logging (no print in pipeline code), config read from `.env` via python-dotenv.

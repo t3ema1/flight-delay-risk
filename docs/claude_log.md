@@ -121,3 +121,18 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
 - **Correct?:**
 - **What I had to fix:**
 - **Rating:**
+
+## Phase 6: Insights memo (2026-12-15)
+- **Asked for:** a one-page memo for the Head of Pricing and the Head of Product.
+- **What Claude did:** calculated new prices, a replay of the year with regular updates, and where to launch
+  (`src/analysis/recommendations.py`), then wrote `reports/insights_memo.md` and its PDF (`scripts/memo_to_pdf.py`).
+- **Corrected:** Claude first suggested $4.99 for the cheapest tier. Rebuilding the whole price list gave a better answer:
+  $3.99, $6.99, $10.99 and $16.99.
+- **User decision:** left regular price updates out of the memo, because they were hard to explain and worth little.
+- **Checks:** every number in the memo was recalculated from the raw flights with separate code and another library. All matched.
+- **Review (user request):** the numbers were right, but some wording was not. The memo said November lost money "mainly" because
+  of the flight cuts, which explain under half of the rise. It also spoke of "customers leaving" a product that has not
+  launched, and did not say that the $40 is an estimate. All fixed.
+- **Correct?:**
+- **What I had to fix:**
+- **Rating:**

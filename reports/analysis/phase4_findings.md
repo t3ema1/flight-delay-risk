@@ -155,6 +155,9 @@ The increase hit almost everywhere (29 of 34 large airports), but most in **New 
 ---
 
 ## Recommendations
+These are the first recommendations from the analysis. The final ones, with their value, are in the
+[insights memo](../insights_memo.md).
+
 1. **Price by month, departure time, airline and departure airport**, in four simple tiers. Leave out day of week,
    distance and partner airline: without them, the test result was almost the same (71.2% paid out instead of 71.1%).
 2. **Re-check prices every month** and update them with the latest data. Prices based only on the earlier years turned
