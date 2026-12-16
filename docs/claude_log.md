@@ -136,3 +136,18 @@ For each entry: **Asked** → **Claude did** → **Correct?** → **What I had t
 - **Correct?:**
 - **What I had to fix:**
 - **Rating:**
+
+## Phase 7: Monthly automation (2026-12-16)
+- **Asked for:** one command that loads a new month and writes a risk report, and a weekly schedule.
+- **What Claude did:** the report (`src/pipeline/monthly_report.py`), the command (`src/pipeline/run_monthly.py`), 16 tests
+  (`tests/`) and the schedule script (`scripts/schedule_monthly.ps1`).
+- **Changed from the brief:** a watch list of airports and airlines that lost money, instead of routes that changed price tier.
+- **User question that improved the report:** why values were missing for September 2025. A note now explains it under the table.
+- **Checks:** September's numbers matched a separate calculation from the raw flights. A broken September file was refused and the
+  database did not change; the good file then loaded. These tests left two "failed" rows for 2026-09 in `ops.load_log`.
+- **Problems found by testing:** the lock against two runs at once was not released after a run, and a bad month needed two
+  pages. Both fixed.
+- **Not tested:** loading a brand-new month from the BTS site, because the site refused the connection that day.
+- **Correct?:**
+- **What I had to fix:**
+- **Rating:**

@@ -85,6 +85,13 @@ Stakeholders: Head of Pricing, Head of Product. Business questions Q1–Q6 are i
 - `reports/insights_memo.md` is the source; `python scripts\memo_to_pdf.py` makes the PDF (keep it to one page). Numbers come from
   `python -m src.analysis.recommendations`. The user left regular price updates out of the memo on purpose.
 
+## Monthly automation (Phase 7)
+- `python -m src.pipeline.run_monthly` = check BTS, load, test, write `reports/monthly/risk_report_YYYY-MM.pdf`; log in
+  `logs/run_monthly.log`. Tests: `python -m pytest tests`. Schedule: `scripts/schedule_monthly.ps1` (ask the user before turning it on).
+- The report reads the `mart.pbi_*` views, must fit on one page, and never changes prices. Watch list rule: lost money that month.
+  Money rows show "–" for months the prices were built on.
+- BTS/DOT sites refused this PC's connection on 2026-12-16. Don't work around it: the user can save the ZIP by hand.
+
 ## Conventions
 - SQL: schemas `stg`, `core`, `mart`; snake_case; every script can be re-run safely (idempotent).
 - Python: type hints, logging (no print in pipeline code), config read from `.env` via python-dotenv.

@@ -192,6 +192,20 @@ This is the journey of one month through the layers:
 Because step 5 deletes before inserting, re-running a month replaces it and never duplicates rows. A load that is
 safe to repeat like this is called **idempotent**.
 
+### The whole monthly job (`python -m src.pipeline.run_monthly`)
+One command finds the next month, loads it with the six steps above, and writes `reports/monthly/risk_report_YYYY-MM.pdf`.
+
+| What happens | What the command does |
+|---|---|
+| Nothing new is published | Says so and stops |
+| Several new months | Loads them one by one, oldest first |
+| A serious check fails | Cancels the month, writes no report, and downloads the file again next time |
+| The load worked but the report failed | Writes the missing report next time |
+| The BTS site doesn't answer | Tries 3 times, then stops with a message. It uses `data/raw/bts/bts_mkt_YYYY_MM.zip` if you saved the file yourself |
+| SQL Server is stopped, or another run is still working | Stops with a message. Nothing changes |
+
+Every run is written to `logs/run_monthly.log`. `scripts/schedule_monthly.ps1` makes Windows run it every Monday at 09:00.
+
 ## 5. Data-quality tests (`sql/tests/`)
 Each test is one SQL file that returns one row: test name, severity, number of failing rows, and details.
 **Error** = stop the load and roll back. **Warn** = load it, but record the issue for review.
@@ -220,7 +234,10 @@ See `docs/discovery/phase3_load_findings.md`.
 ## 6. Useful commands
 ```powershell
 .venv\Scripts\python scripts\setup_database.py               # create/update all objects
+.venv\Scripts\python -m src.pipeline.run_monthly              # the whole monthly job
 .venv\Scripts\python -m src.pipeline.load_month 2026-09       # load one month
+.venv\Scripts\python -m src.pipeline.monthly_report 2026-09   # write one month's risk report
+.venv\Scripts\python -m pytest tests                          # test the monthly job (no database needed)
 .venv\Scripts\python scripts\backfill_load.py 2023-01 2026-09 # load a range (skips months already loaded)
 .venv\Scripts\python -m src.analysis.price_tiers              # recalculate and save the price tiers
 .venv\Scripts\python scripts\db_report.py 2026-09             # load log, test results, sizes, KPIs

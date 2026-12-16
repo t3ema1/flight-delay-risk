@@ -27,6 +27,10 @@ URL_TEMPLATE = (
 TIMEOUT = 60
 
 
+class SiteUnavailable(RuntimeError):
+    """The BTS site did not give a usable answer, so we don't know whether the month is published."""
+
+
 def month_url(year: int, month: int) -> str:
     return URL_TEMPLATE.format(year=year, month=month)  # month has no leading zero
 
@@ -36,9 +40,19 @@ def local_path(year: int, month: int) -> Path:
 
 
 def is_published(year: int, month: int) -> bool:
-    """True if BTS has published this month (HEAD request, nothing downloaded)."""
-    resp = requests.head(month_url(year, month), timeout=TIMEOUT, allow_redirects=True)
-    return resp.status_code == 200
+    """True if BTS has published this month (HEAD request, nothing downloaded).
+
+    "Not published" and "the site is down" must not look the same, so anything except a clear yes or no is an error.
+    """
+    try:
+        resp = requests.head(month_url(year, month), timeout=TIMEOUT, allow_redirects=True)
+    except requests.RequestException as exc:
+        raise SiteUnavailable(f"the BTS site did not answer ({type(exc).__name__})") from exc
+    if resp.status_code == 404:
+        return False
+    if resp.status_code != 200:
+        raise SiteUnavailable(f"the BTS site answered with code {resp.status_code}")
+    return "html" not in resp.headers.get("Content-Type", "").lower()      # a web page instead of a ZIP = not there
 
 
 def download_month(year: int, month: int, force: bool = False) -> Path:

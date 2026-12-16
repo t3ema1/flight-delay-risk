@@ -15,7 +15,7 @@ data/processed/**
 !data/**/.gitkeep
 
 # Generated outputs
-logs/*.log
+logs/*.log*
 reports/monthly/*
 !reports/monthly/.gitkeep
 

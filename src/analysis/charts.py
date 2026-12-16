@@ -64,9 +64,9 @@ def subtitle(ax, text: str) -> None:
                 color=INK_2, fontsize=9, va="bottom")
 
 
-def save(fig, name: str) -> Path:
-    FIG_DIR.mkdir(parents=True, exist_ok=True)
-    path = FIG_DIR / f"{name}.png"
+def save(fig, name: str, folder: Path = FIG_DIR) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{name}.png"
     tmp = path.with_suffix(".tmp.png")
     fig.savefig(tmp)
     plt.close(fig)

@@ -130,8 +130,10 @@ A Windows Task Scheduler job runs `python -m src.pipeline.run_monthly` **every w
 5. **Merge into core:** delete-and-insert that month in `fact_flights`, add any new carriers or airports to the dimensions.
    Because a month is always replaced, never appended twice, **re-running is safe** (this is called *idempotent*).
 6. **Data-quality gate:** run `sql/tests`. **If a test fails, the pipeline stops here**, so marts and reports never show bad data.
-7. **Refresh marts** and recompute risk tiers.
-8. **Generate the monthly risk report** (HTML/PDF) in `reports/monthly/`: KPIs, month-over-month changes, routes that changed tier.
+7. **Refresh marts.** Prices are never changed automatically.
+8. **Generate the monthly risk report** (PDF) in `reports/monthly/`: key numbers, expected and actual claims, and a watch list
+   of airlines and busy airports that lost money. (The first plan was a list of routes that changed tier. Routes have too few
+   flights a month to judge, so Phase 7 replaced it.)
 9. **Log** every step to `logs/`, and on failure write a clear error summary.
 
 **Power BI:** without a Service account, scheduled refresh isn't possible. After a run, open the PBIP in Power BI Desktop

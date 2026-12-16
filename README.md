@@ -25,3 +25,10 @@ Install SQL Server 2025 Express and ODBC Driver 18 (steps in `docs/setup_sql_ser
 .venv\Scripts\python -m src.analysis.price_tiers
 ```
 Then open `powerbi/FlightRisk.pbip` in Power BI Desktop and click **Refresh**.
+
+## Every month
+```powershell
+.venv\Scripts\python -m src.pipeline.run_monthly
+```
+This looks for a new month, loads and checks it, and writes a one-page risk report in `reports/monthly/`. To let Windows run it
+every Monday, use `scripts\schedule_monthly.ps1`.
