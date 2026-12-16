@@ -46,7 +46,7 @@ CREATE TABLE core.fact_flights (
     nas_delay_min         smallint     NULL,
     security_delay_min    smallint     NULL,
     late_aircraft_delay_min smallint   NULL,
-    -- derived business flags (definitions in CLAUDE.md)
+    -- derived business flags (definitions in docs/project_brief.md)
     flight_status         varchar(9)   NOT NULL,   -- completed / cancelled / diverted / unknown (no recorded outcome)
     is_on_time            bit          NOT NULL,   -- completed and arr_delay < 15
     is_dep_delayed_15     bit          NOT NULL,

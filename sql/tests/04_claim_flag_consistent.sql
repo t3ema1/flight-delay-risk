@@ -1,4 +1,4 @@
-﻿-- is_claim follows the business rule exactly (CLAUDE.md "Business definitions").
+﻿-- is_claim follows the business rule exactly (docs/project_brief.md, "Key definitions").
 DECLARE @claim smallint = (SELECT CAST(config_value AS smallint) FROM ops.config WHERE config_key = 'claim_delay_minutes');
 SELECT 'claim_flag_consistent', 'error', COUNT_BIG(*), CONCAT('threshold=', @claim, ' min')
 FROM core.fact_flights

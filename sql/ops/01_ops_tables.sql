@@ -9,7 +9,7 @@ CREATE TABLE ops.config (
     description  nvarchar(200) NULL
 );
 GO
--- Business assumptions (CLAUDE.md "Business definitions"). Changing claim_delay_minutes requires
+-- Business assumptions (docs/project_brief.md, "Key definitions"). Changing claim_delay_minutes requires
 -- re-running core.usp_refresh_claim_flag (or reloading).
 MERGE ops.config AS t
 USING (VALUES
